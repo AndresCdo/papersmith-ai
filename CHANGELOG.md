@@ -11,7 +11,7 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
-## Unreleased
+## 0.88.0
 
 - **smith says when a newer release is out.** `smith status`, `smith doctor` and `smith ui` check
   PyPI at most once a day (2 s timeout, cached in `$XDG_CACHE_HOME/papersmith/latest.json`), name
