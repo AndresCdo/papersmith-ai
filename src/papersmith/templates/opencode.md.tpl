@@ -22,6 +22,9 @@ Every top-level skill under `skills/` is also generated as a slash command in
 loads that skill's `SKILL.md` and passes your text through as `$ARGUMENTS`. The
 directory is a framework artifact: `smith audit --check-drift` reports drift
 and `smith upgrade` restores it, so do not edit it by hand.
+Each command body scores `$ARGUMENTS` with the prompt gate's deterministic
+check before following its skill, and reads `skills/prompt-gate/SKILL.md` only
+when that check does not pass.
 
 ## Safety plugin
 

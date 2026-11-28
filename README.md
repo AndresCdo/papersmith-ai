@@ -44,8 +44,8 @@ without guessing the order. The minimum path:
 3. **Open the dashboard** — `cd ~/papers/my-paper && smith ui`. It works right
    after `init`: the first run installs the dashboard's own runtime once, outside
    the workspace, and then serves the eleven phases in order. Each start
-   regenerates the board's own artifacts (the SOTA atlas, the manuscript graph,
-   the novelty graph, the wiring health) and the **Update board** button in the
+   regenerates the board's own artifacts (the ideas sync, the SOTA atlas, the
+   manuscript graph, the novelty graph, the wiring health) and the **Update board** button in the
    top bar does it again on demand, then tells you which phase the project is
    in, which steps it still owes and which gates are open (`--no-refresh` keeps
    the start read-only). To use it from
@@ -1284,7 +1284,16 @@ passed.
 `/paper-writing` opens the `paper/` tree and its section contracts
 (scaffolding), records each decision of the paper with `mark` (declarations)
 and then writes one named block at a time; every claim needs a source that
-holds it. `/figure-review <figure id>` checks each compiled figure. After the
+holds it. Each block runs one loop: the `redactor` drafts it and checks it
+against the contract's disqualifiers, `paper_cli.py write --precheck` runs every
+deterministic check before any judge, `contract-auditor` and
+`section-grounding-auditor` judge the same draft in parallel, and `write` writes
+the block only when both pass. A fired judge earns one re-draft shared by both;
+when it fails again, `write` refuses `AUDIT_EXHAUSTED` and the operator decides.
+A disqualifier marked `[block: <id>]` is judged on those blocks only.
+`/figure-review <figure id>` checks each compiled figure; wherever a figure is
+audited, `figure-auditor` measures it and `figure-visual-reviewer` judges it by
+eye. After the
 citations change, `smith atlas coverage .` lists the cited papers the SOTA
 constellation draws only as placeholders.
 
@@ -1609,7 +1618,7 @@ to establish it. The operator opens and closes the gates.
 | `redactor` | Writes the LaTeX of a block from exactly five inputs (the contract's prose, its evidence set, its mode, its style set and its own bound source sections) and returns a binding map: where each sentence comes from. | `paper-writing` |
 | `style-sampler` | Resolves the equivalent block, complete, in each style folder of `guidance/` and returns it verbatim, never trimmed. It is the only material an overlap check can compare. | `paper-writing` |
 | `diagram-author` | Writes a standalone TikZ diagram (`<id>.tex` + `<id>.diagram.json`) and compiles it in its own loop, up to the repair budget. It never draws a chart from measured numbers — that is the `place` verb. | `paper-writing` |
-| `figure-auditor` | Compares the components declared in the manifest against the section's prose and the pipeline steps; reports a structured verdict. | `paper-writing` |
+| `figure-auditor` | Compares the components declared in the manifest against the section's prose and the pipeline steps, then measures the compiled figure with `figure-review probe` and `measure`; reports a structured verdict and never judges by eye (`figure-visual-reviewer` does, on the same figure). | `paper-writing` |
 | `figure-visual-reviewer` | One visual pass over one rendered diagram whose mechanical audit already passed: reads a preview of at most 1400 px once and judges legibility at print scale, balance, overlaps and whether labels and arrows read correctly. Returns PASS, or FAIL with concrete fixes; it never edits a file. | `paper-writing`, `experiment-diagrams` |
 | `paper-reviewer` | Reviews the compiled paper on the rubric the workspace's line chooses (`ml-conference`, the main-track review form, on the experimental line; `systematic-review`, `empirical-study`, `measurement-science`, `data-descriptor` or `qualitative-study` on the others); grounds pertinence, novelty and coherence in quoted evidence. It is also the judge-reviewer that scores the proposal's and the findings' contribution type, with an affinity per type. | `paper-writing` |
 | `section-grounding-auditor` | Reads a block's own bound source section, verbatim, and judges each subject sentence against it: `supported` — with the quoted span that carries it —, `unsupported` or `undecidable`. No code path invokes it, and `write` re-derives both sides independently rather than trusting its account. | `paper-writing` |
@@ -1642,7 +1651,9 @@ Three rules that order everything else:
   operator's account nor the draft on their own.
 
 **Which model runs each agent.** An agent with no `model:` line runs on the
-session's model. Three of the agents that only read (`Read`, `Glob`, `Grep`)
+session's model. The four judges — `contract-auditor`,
+`section-grounding-auditor`, `ai-auditor` and `paper-reviewer` — carry
+`model: opus`, and three of the agents that only read (`Read`, `Glob`, `Grep`)
 and hold no gate — `math-tutor`, `insumos-observer` and `style-sampler` — carry
 `model: sonnet`. Claude Code reads that line straight from `.claude/agents/`,
 because the workspace copies that directory rather than rendering it. The
@@ -1650,7 +1661,11 @@ projections for the other harnesses drop the line. Pi has no cited per-agent
 model field; OpenCode (`provider/model`) and Antigravity (`inherit`, `flash`,
 `pro`) have one, but nothing cited says which of their values matches
 `sonnet`, so writing one would be a guess. On those three harnesses every
-agent runs on the session's model.
+agent runs on the session's model. The office card, and `python -m
+skills._core.command_center.agent_models . [--json]` in a terminal, show which
+model each agent runs on in each harness, warn when a judge is not confirmed on
+a top-tier model, and say how to pin another one in a way `smith upgrade`
+keeps.
 
 **Agents read only the stage they are in.** `proposal-implementation` keeps
 each `probe` state's section in its own file,
