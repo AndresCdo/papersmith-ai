@@ -11,9 +11,14 @@ stretch: instrumentation
 
 # Experimental implementation — the review stretch
 
-Skill: `skills/experimental-implementation/SKILL.md`. Load it and follow it.
-Every rule is there and none is repeated here. The statistical half of this
-review is judged against the table in
+Skill: `skills/experimental-implementation/SKILL.md`. Read its core (the objective flow,
+the delegation map and the gates), then only the slices below; never load the
+whole skill. Every rule lives in those files and is not repeated here.
+
+Section reference: `skills/experimental-implementation/references/documents.md`. Read it before judging code against the bound protocol: the two declared documents, each verified on its own claim vocabulary.
+Section reference: `skills/experimental-implementation/references/locating-experiments.md`. Read it before judging a module's `__provenance__` or what `verify` reports about it: how an experiment is located and the shared `__implementation__`.
+
+The statistical half of this review is judged against the table in
 `skills/experimental-deliberation/SKILL.md`, section **Choosing the
 significance test by experiment type** — read it before judging any test.
 

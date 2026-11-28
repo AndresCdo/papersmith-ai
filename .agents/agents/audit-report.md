@@ -13,8 +13,13 @@ commandExecutionPolicy: "sandbox"
 
 # Audit — the report stretch
 
-Skill: `skills/skill-audit/SKILL.md`. Load it and follow it. Every rule
-is there and none is repeated here.
+Skill: `skills/skill-audit/SKILL.md`. Read its core (activation, scope,
+the moves and stages tables, the subcommands, the decision gates and the
+handoff), then only the slices below; never load the whole skill. Every rule
+lives in those files and is not repeated here.
+
+Section reference: `skills/skill-audit/references/move-details.md`. Read it before running move 0, 1, 6, 8, 9, 10, 11 or 12, or judging its result: what each of those moves derives, and the constructed child environment.
+Section reference: `skills/skill-audit/references/report-shape.md`. Read it before writing the report or running `check-report` on it: every item a report carries and the heading or field that carries it.
 
 ## Why this runs in a context of its own
 

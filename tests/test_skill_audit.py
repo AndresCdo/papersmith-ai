@@ -35,6 +35,7 @@ PROBES = SKILL_ROOT / "references" / "probes"
 # The forge's vocabulary floor, defined in one place beside the suites.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from forge_vocabulary import FORGE_VOCABULARY_FLOOR  # noqa: E402
+from skill_text import section_references, skill_text  # noqa: E402
 
 #: The one file the four derivation helpers below were copied out of. Copied and
 #: not shared: sharing means editing a 75-class suite from inside a change about
@@ -252,7 +253,9 @@ def returned_keys(source: Path, function: str) -> list[str]:
 # --------------------------------------------------------------------------
 
 def doctrine_text() -> str:
-    return SKILL_MD.read_text(encoding="utf-8")
+    """`SKILL.md` with every `Section reference:` line expanded in place, so
+    a pin reads the doctrine whole however it is split into slices."""
+    return skill_text(SKILL_MD)
 
 
 #: The stage-2 skip reason `check-report` accepts as the degenerate,
@@ -671,7 +674,9 @@ class DoctrineNumeralTests(unittest.TestCase):
         sys.path.insert(0, str(CLI.parent))
         import audit_cli  # noqa: E402  (path set above)
 
-        mismatches = audit_cli.numeral_mismatches(SKILL_MD)
+        mismatches = [
+            mismatch for path in [SKILL_MD, *section_references(SKILL_MD)]
+            for mismatch in audit_cli.numeral_mismatches(path)]
         self.assertEqual(
             mismatches, [],
             "a numeral in skill-audit's own doctrine states a count that the "
@@ -1878,9 +1883,15 @@ class NumeralCheckTests(BoxMixin, unittest.TestCase):
         """Move 2, on a real document: a skill that says three above a list of
         more than three, in the repository as it stands."""
         SKILL = FORGE / "skills" / "remote-execution" / "SKILL.md"
-        found = audit_cli_module().numeral_mismatches(SKILL)
+        # The subject's `SKILL.md` may hold the sentence itself or name it
+        # through a `Section reference:` slice; the check reads each file the
+        # doctrine is made of, and the one finding names a line of the file
+        # that holds it.
+        found = [
+            (path, finding) for path in [SKILL, *section_references(SKILL)]
+            for finding in audit_cli_module().numeral_mismatches(path)]
         self.assertEqual(len(found), 1, found)
-        finding = found[0]
+        SKILL, finding = found[0]
         # Anchored to the SENTENCE, not to a number, and the change is what
         # four moves earned. The pinned line moved every time a section was
         # inserted above it in the live subject -- three times before this,
@@ -9094,7 +9105,7 @@ class NewlyCoveredSubjectRosterTests(unittest.TestCase):
         undeclared-file defect the table's own prose warns about
         (`remote-execution.accepted-operations.json`, shipped one commit
         before its own row landed)."""
-        text = SKILL_MD.read_text(encoding="utf-8")
+        text = doctrine_text()
         for name, _ in self._CASES:
             with self.subTest(subject=name):
                 row_path = f"references/probes/{name}.accepted-operations.json"

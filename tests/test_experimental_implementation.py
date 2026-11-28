@@ -28,6 +28,9 @@ import unittest
 from pathlib import Path
 from typing import Mapping
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from skill_text import skill_text  # noqa: E402  (`tests/` is on the path above)
+
 FORGE = Path(__file__).resolve().parents[1]
 SKILL_DIR = FORGE / "skills" / "experimental-implementation"
 PROFILE_FILE = SKILL_DIR / "impl_profile.py"
@@ -640,7 +643,7 @@ class PublishedCommandsRunVerbatimTests(unittest.TestCase):
     _FENCE_RE = re.compile(r"```bash\n(.*?)```", re.DOTALL)
 
     def _published_commands(self) -> list[str]:
-        text = self.SKILL_MD.read_text(encoding="utf-8")
+        text = skill_text(self.SKILL_MD)
         launcher_rel = str(LAUNCHER.relative_to(FORGE))
         commands = []
         for block in self._FENCE_RE.findall(text):
@@ -699,7 +702,7 @@ class DoctrineVocabularyLeakTests(unittest.TestCase):
                          FORGE / ".claude" / "agents" / "experiments-walk.md",
                          PROFILE_FILE):
             with self.subTest(document=document.name):
-                text = document.read_text(encoding="utf-8")
+                text = skill_text(document)
                 leaks = forge_vocabulary.leaks_in(text)
                 self.assertEqual(leaks, [], f"{document.name} spells {leaks}")
 
@@ -972,7 +975,7 @@ class WalkPromisesOnlyWhatItPerformsTests(unittest.TestCase):
                  "rehearse them on a worker"),
                 (FORGE / ".claude/agents/experiments-walk.md",
                  "rehearse them on a worker")):
-            if phrase in path.read_text(encoding="utf-8"):
+            if phrase in skill_text(path):
                 offenders.append(f"{path.name}: {phrase!r}")
         self.assertEqual(offenders, [], f"still promise an act walk cannot perform: {offenders}")
 
