@@ -15,7 +15,7 @@ from ..bridges.python import run_script
 from ..errors import PapersmithError, UserError
 from ..generators import read_workspace_version
 from ..kit import resolve_and_validate
-from . import config, fs, manifest, migrations, provenance
+from . import config, fs, manifest, migrations, provenance, update_check
 
 
 def _migration_status(root: Path, kit_version: str) -> dict[str, Any]:
@@ -346,8 +346,14 @@ def print_notes(notes: list[str]) -> None:
 
 def run_cli(args) -> int:
     snapshot = status(args.directory)
+    # The release notice (update_check): `update` is null unless a newer
+    # papersmith-ai is on PyPI; the human output prints it as a note.
+    release = update_check.check()
+    snapshot["update"] = release.notice()
     if getattr(args, "verbose", False):
         print_notes(snapshot["framework"]["generator_notes"])
+    if release.message() and not args.as_json:
+        print_notes([release.message()])
     if args.as_json:
         print(json.dumps(snapshot, indent=2, sort_keys=True))
     else:

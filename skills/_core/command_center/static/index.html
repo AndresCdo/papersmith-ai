@@ -208,6 +208,9 @@
     .badge--warn { background: var(--warn-dim); color: var(--warn); border-color: var(--warn); }
     .badge--bad { background: var(--bad-dim); color: var(--bad); border-color: var(--bad); }
     .badge--info { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+    /* The release badge (renderUpdateBadge): `.badge` sets display, so [hidden] needs its own rule. */
+    #updateBadge[hidden] { display: none; }
+    #updateBadge { cursor: help; white-space: nowrap; }
     .badge--live {
       background: rgba(16, 185, 129, 0.15);
       color: var(--ok);
@@ -3490,6 +3493,8 @@
     </div>
     <div class="topbar__actions">
       <span class="badge badge--live">LIVE</span>
+      <!-- A newer papersmith-ai on PyPI (/api/status update); renderUpdateBadge fills it. -->
+      <span id="updateBadge" class="badge badge--warn" role="status" hidden></span>
       <select id="runSelector" class="btn" onchange="changeActiveRun(this.value)">
         <option value="" data-i18n="header.loadingRuns">Loading runs...</option>
       </select>
@@ -6290,6 +6295,26 @@
     let lastStatusSignature = '';
     let initialArtifactLoaded = false;
 
+    // The release badge: shown only while /api/status carries `update` (a newer
+    // papersmith-ai on PyPI, read by the server from the CLI's daily cache).
+    function renderUpdateBadge(update) {
+      const badge = document.getElementById('updateBadge');
+      if (!badge) return;
+      if (!update || !update.latest) {
+        badge.hidden = true;
+        badge.textContent = '';
+        badge.removeAttribute('title');
+        return;
+      }
+      badge.textContent = t('update.badge', { latest: update.latest });
+      badge.title = t('update.title', {
+        latest: update.latest, installed: update.installed,
+        command: update.command, workspace: update.workspace_command || 'smith upgrade',
+      });
+      badge.hidden = false;
+    }
+    document.addEventListener('languagechange', () => renderUpdateBadge(currentStatus && currentStatus.update));
+
     async function loadStatus() {
       if (document.hidden) return; // No polling while the tab is in the background
       try {
@@ -6298,6 +6323,7 @@
         const data = await res.json();
         liveChannel.lastStatusAt = Date.now();
         currentStatus = data;
+        renderUpdateBadge(data.update);
         window.currentStatus = data;
         applyPaperKind(data.paper_kind);
         applyBoardNotice(data);

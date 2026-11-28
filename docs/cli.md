@@ -329,6 +329,40 @@ are still read first, for old workspaces.
 Reports the drifted files by name; the exit code stays `0` while drift is
 reported (a non-zero code is a known gap, recorded as a follow-up).
 
+#### Release notice
+
+`smith status`, `smith doctor` and `smith ui` say when a newer papersmith-ai
+release is on PyPI. They read `info.version` from
+`https://pypi.org/pypi/papersmith-ai/json` at most once a day (2 s timeout) and
+keep the answer in `$XDG_CACHE_HOME/papersmith/latest.json` (default
+`~/.cache/papersmith/latest.json`), reused for 24 hours; a failed attempt is
+cached too, so an offline machine waits at most once a day. Only a final
+release newer than `smith --version` counts: an equal, older or pre-release
+version prints nothing, and no network, a timeout, an HTTP error or a
+malformed answer print nothing and never change the exit code.
+
+The notice names both versions, the command that upgrades the CLI the way it
+was installed, and `smith upgrade <dir>` for each workspace:
+
+| Installed with | Suggested command |
+|----------------|-------------------|
+| `pipx install papersmith-ai` | `pipx upgrade papersmith-ai` |
+| `uv tool install papersmith-ai` | `uv tool upgrade papersmith-ai` |
+| `pip install papersmith-ai` | `python -m pip install -U papersmith-ai` |
+| a `git+` URL | `pipx install --force git+<url>` (with pip: `pip install --upgrade --force-reinstall "papersmith-ai @ git+<url>"`) |
+| a clone (`pip install -e .`, `pipx install .`, or run from the tree) | `git -C <clone> pull` and the matching reinstall |
+
+`smith status` prints it as a `note:` line on stderr, and `smith status --json`
+carries it as `update` (`{installed, latest, command, channel,
+workspace_command, message}`), `null` when there is nothing newer. `smith
+doctor` reports it as the `framework` row `latest release` (see below), and
+the dashboard shows a badge in its topbar (hover it for the command); the
+dashboard only reads the cache, which `smith ui` refreshes in the background,
+so a page load never waits on PyPI.
+
+`PAPERSMITH_NO_UPDATE_CHECK=1`, or any value of `CI`, turns the check off
+completely: no network call, no cache read, no notice.
+
 ### `smith ingest <file_or_url> [<dir>]`
 
 ```bash
@@ -576,7 +610,11 @@ One table of the workspace's health, read-only. Each row has a state: `ok`,
 
 - **framework**: installed CLI, kit and workspace versions, drift (the same
   generator, manifest and surplus checks as `smith audit --check-drift`),
-  pending migrations, and the sync of each harness projection.
+  pending migrations, the sync of each harness projection, and the `latest
+  release` row ([release notice](#release-notice)): `warn` when PyPI has a
+  newer release, `ok` when the CLI is current, and `ok` with `not checked:
+  <reason>` when the check is turned off or PyPI cannot be reached, so the
+  network never moves the summary.
 - **packages**: the workspace interpreter's Python and the packages the forge
   needs (`numpy`, `pyyaml`, `fastapi`, ...).
 - **tools**: `git`, `node`, `micromamba`, TeX (`latexmk`, `lualatex`,

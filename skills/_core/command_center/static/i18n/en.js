@@ -396,6 +396,8 @@ window.PAPERSMITH_I18N.en = {
   "header.loadingRuns": "Loading runs...",
   "theme.switch": "Switch theme",
   "textSize.label": "Text size",
+  "update.badge": "⬆ smith {latest} available",
+  "update.title": "papersmith-ai {latest} is out (installed {installed}). Upgrade the CLI with `{command}`, then run `{workspace}` in each workspace.",
   "board.refreshButton": "⟳ Update board",
   "board.refreshTitle": "Regenerate every artifact on the board and report the project's status",
   "board.refreshing": "⟳ Updating…",

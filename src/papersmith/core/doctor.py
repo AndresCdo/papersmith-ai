@@ -35,7 +35,7 @@ from typing import Any, Callable, Iterable
 
 from .. import __version__
 from ..errors import PapersmithError, UserError
-from . import fs, manifest
+from . import fs, manifest, update_check
 from .exit_codes import EXECUTION_ERROR, SUCCESS
 from .keys import key_rows
 
@@ -176,12 +176,28 @@ def _drift(root: Path, kit_root: Path, stored: dict[str, Any]) -> list[str]:
     return found
 
 
+def release_row(result: "update_check.UpdateCheck | None" = None) -> dict[str, str]:
+    """The ``latest release`` row: ``warn`` when PyPI has a newer release.
+
+    A check that is turned off or cannot reach PyPI reads ``ok`` with a
+    "not checked" detail: whether the network answered says nothing about the
+    workspace's health, so it must not move the summary.
+    """
+    result = update_check.check() if result is None else result
+    if result.state == "newer":
+        return _row("framework", "latest release", "warn", result.message() or "")
+    if result.state == "current":
+        return _row("framework", "latest release", "ok",
+                    f"{result.installed} is current (PyPI: {result.latest})")
+    return _row("framework", "latest release", "ok", f"not checked: {result.reason}")
+
+
 def framework_rows(root: Path, stored: dict[str, Any]) -> list[dict[str, str]]:
     from ..generators import read_workspace_version
     from ..kit import resolve_and_validate
     from .status import _migration_status
 
-    rows = [_row("framework", "installed CLI", "ok", __version__)]
+    rows = [_row("framework", "installed CLI", "ok", __version__), release_row()]
     workspace_version = read_workspace_version(root, "unknown")
     try:
         kit_root = resolve_and_validate()

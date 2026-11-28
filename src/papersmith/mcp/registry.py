@@ -295,6 +295,28 @@ def _build_ingest_fragment(arguments: dict[str, Any], workspace: Path) -> ChildP
     return ChildPlan("paper", tuple(tokens))
 
 
+_GUIDANCE_SEARCH_FLAGS = (
+    Flag("query", "query", required=True,
+         description="words to look for across every ingested paper; search syntax is read as text"),
+    Flag("limit", "--limit", kind="int", description="most hits returned (default 10)"),
+    Flag("paper", "--paper", description="only this paper folder (guidance/<topic>/<paper>), its name or its topic"),
+)
+
+
+def _build_guidance_search(arguments: dict[str, Any], workspace: Path) -> ChildPlan:
+    """`--no-write`: the child opens a fresh index read-only or builds a stale
+    one in memory, so the tool never writes the workspace. The query follows
+    ``--``, so a query beginning with ``-`` is never read as an option."""
+    script = workspace / "skills" / "paper-ingestion" / "scripts" / "guidance_index.py"
+    tokens = [str(script), "search", "--root", str(workspace), "--json", "--no-write"]
+    for spec in _GUIDANCE_SEARCH_FLAGS[1:]:
+        value = arguments.get(spec.name)
+        if value is not None:
+            tokens.extend([spec.flag, str(value)])
+    tokens.extend(["--", str(arguments["query"])])
+    return ChildPlan("paper", tuple(tokens))
+
+
 # --------------------------------------------------------------------------- #
 # paper-writing tools
 # --------------------------------------------------------------------------- #
@@ -845,6 +867,26 @@ _WORKSPACE_TOOLS = (
         ),
         input_schema=_schema(_FRAGMENT_FLAGS),
         build=_build_ingest_fragment,
+        result_json=True,
+    ),
+    ToolSpec(
+        name="papersmith.guidance_search",
+        title="Search every ingested paper",
+        description=(
+            "Rank the sections of every ingested paper under guidance/ by BM25 and return each "
+            "hit's paper folder, heading path, byte range in the Markdown, page when known, score "
+            "and a short snippet. All words must match first; when none does, any word may "
+            "(mode 'any'). A hit is a candidate: read it with papersmith.ingest_fragment, and the "
+            "verbatim-quote verifiers still decide whether a quote holds. Exit 1 when nothing matches."
+        ),
+        verb="guidance_search",
+        surface="skill",
+        annotations=tool_annotations(
+            "Search every ingested paper", read_only=True, destructive=False, open_world=False,
+            idempotent=True
+        ),
+        input_schema=_schema(_GUIDANCE_SEARCH_FLAGS),
+        build=_build_guidance_search,
         result_json=True,
     ),
 )

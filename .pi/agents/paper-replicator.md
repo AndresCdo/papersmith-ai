@@ -104,7 +104,12 @@ Four acts, in this order. Each one's product is what the next one reads.
 1. **Plan.** Read the ingested paper whole, then its lineage: the two or three
    cited papers its method actually depends on (the block it extends, the loss
    it borrows, the encoding it reuses), when they are ingested under
-   `guidance/`. Name a cited paper you needed and could not read as a gap
+   `guidance/`. To find where the ingested papers define a block, a loss or
+   an encoding, run `python skills/paper-ingestion/scripts/guidance_index.py
+   search "<terms>" --json` (MCP `papersmith.guidance_search`) and read the
+   matched section with `pdf_fragment.py` (MCP `papersmith.ingest_fragment`);
+   a hit is a candidate only, and the verbatim-quote verifiers still decide
+   whether a quote holds. Name a cited paper you needed and could not read as a gap
    rather than filling it in. Write down the modules the method decomposes
    into, the data shapes at every boundary (batch, channels, time, features,
    classes), and the configuration the paper declares — all mapped onto the

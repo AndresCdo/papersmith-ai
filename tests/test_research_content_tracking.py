@@ -30,10 +30,10 @@ from papersmith.generators import (
 from test_upgrade_v0_13_0_workspace import run_upgrade
 from workspace_series import make_workspace, new_tmp
 
-#: SHA-256 of the default managed block as 0.85.0 rendered it. The opt-in must
+#: SHA-256 of the default managed block (0.85.0, plus the guidance search index line). The opt-in must
 #: leave the private block byte-identical; a deliberate edit of the private
 #: section of `gitignore.tpl` updates this digest in the same change.
-PRIVATE_BLOCK_SHA256 = "da0aa2564824035b0414ec58b291d528ba0f4b06157af45494ef26585a35dfa7"
+PRIVATE_BLOCK_SHA256 = "8635e993153397be91e60ce7ae9906cf8b44c8b1651cd8d9821fa204d2ad62c9"
 
 #: Research sources a tracking workspace versions.
 TRACKED_SOURCES = (

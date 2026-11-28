@@ -347,6 +347,37 @@ python skills/paper-ingestion/scripts/pdf_fragment.py guidance/<topic>/<paper> \
 Exit `0` found, `1` nothing matched, `2` usage error or unreadable paper. Agents
 reach the same through the MCP tool `papersmith.ingest_fragment` (read-only).
 
+## Searching every ingested paper
+
+`scripts/guidance_index.py` ranks the sections of every ingested paper at once
+(BM25 over a SQLite FTS5 index, stdlib only, no network):
+
+```
+python skills/paper-ingestion/scripts/guidance_index.py build [--root .] [--json]
+python skills/paper-ingestion/scripts/guidance_index.py search "<terms>" \
+  [--root .] [--limit 10] [--paper <folder>] [--no-write] [--json]
+```
+
+- The papers are the ones under `guidance/<topic>/<paper>/<paper>.md`, cut into
+  sections at their headings (long sections at paragraph breaks). The index is
+  a derived cache at `.papersmith/guidance.fts.sqlite`: `build` re-indexes only
+  a paper whose Markdown bytes changed and drops a paper that disappeared;
+  `search` refreshes it first. `--no-write` never writes: it opens a fresh index
+  read-only or builds a stale one in memory.
+- Each hit carries `paper` (the folder), `markdown`, `heading` (the heading
+  path), `byte_start`/`byte_end` in the Markdown, `page` (null without page
+  markers), `score` (higher is better) and a ~200-character `snippet`.
+- The query is read as words, never as search syntax. Every word must match
+  first (`"mode": "all"`); when no section holds them all, any word may
+  (`"mode": "any"`, with a `note`). A SQLite without FTS5 scans the same
+  sections by substring (`"mode": "substring"`, same hit shape).
+- `--paper` keeps one folder, a paper name or a topic.
+
+Exit `0` found, `1` nothing matched, `2` usage error. Agents reach it through
+the MCP tool `papersmith.guidance_search` (read-only). A hit is a candidate,
+never evidence: read the section with `pdf_fragment.py --heading` or the byte
+range, and the verbatim-quote verifiers still decide whether a quote holds.
+
 ## Configuration (`papersmith.yaml`)
 
 ```yaml

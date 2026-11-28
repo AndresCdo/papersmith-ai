@@ -386,6 +386,51 @@ def _framework_version(root: Path) -> str:
         return ""
 
 
+#: A final release: digits and dots only, as `papersmith.core.update_check`.
+_FINAL_RELEASE_RE = re.compile(r"v?(\d+(?:\.\d+)*)")
+
+
+def _release(version: Any) -> tuple[int, ...] | None:
+    match = _FINAL_RELEASE_RE.fullmatch(version.strip()) if isinstance(version, str) else None
+    return tuple(int(part) for part in match.group(1).split(".")) if match else None
+
+
+def update_notice(env: Any = None) -> dict[str, str] | None:
+    """The topbar's release badge, or None.
+
+    `smith ui` hands this process its CLI version and upgrade command
+    (``PAPERSMITH_CLI_VERSION``, ``PAPERSMITH_UPGRADE_COMMAND``) and refreshes
+    ``$XDG_CACHE_HOME/papersmith/latest.json`` in the background; this only
+    reads that cache, so a page load never waits on the network. The
+    workspace's environment does not hold ``papersmith``, hence the small
+    copy of the version comparison. ``PAPERSMITH_NO_UPDATE_CHECK`` or ``CI``
+    turns it off, as in the CLI.
+    """
+    env = os.environ if env is None else env
+    installed, command = env.get("PAPERSMITH_CLI_VERSION", ""), env.get("PAPERSMITH_UPGRADE_COMMAND", "")
+    if not installed or not command:
+        return None
+    if env.get("PAPERSMITH_NO_UPDATE_CHECK", "").strip().lower() not in ("", "0", "false", "no", "off"):
+        return None
+    if env.get("CI", "").strip():
+        return None
+    cache = Path(env.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "papersmith" / "latest.json"
+    try:
+        latest = json.loads(cache.read_text(encoding="utf-8")).get("version")
+    except (OSError, ValueError, AttributeError):
+        return None
+    current = _FINAL_RELEASE_RE.match(installed.strip())
+    newer = _release(latest)
+    if current is None or newer is None:
+        return None
+    ours = tuple(int(part) for part in current.group(1).split("."))
+    width = max(len(ours), len(newer))
+    if newer + (0,) * (width - len(newer)) <= ours + (0,) * (width - len(ours)):
+        return None
+    return {"installed": installed, "latest": latest, "command": command,
+            "workspace_command": "smith upgrade"}
+
+
 # --------------------------------------------------------------------------
 # facts the phase actions report, measured on disk
 # --------------------------------------------------------------------------
@@ -2389,6 +2434,8 @@ def create_app(root: Path | str, *, debounce_ms: int = 300,
             # Only for a line with no board: which board is shown, and why.
             **({"board_kind": board.kind, "board_notice": board.notice} if board.notice else {}),
             "framework_version": _framework_version(root_path),
+            # Only while a newer papersmith-ai is on PyPI: the topbar badge.
+            **({"update": release} if (release := update_notice()) else {}),
             "target_title": target_title,
             "topic": topic,
             "authors": authors,
