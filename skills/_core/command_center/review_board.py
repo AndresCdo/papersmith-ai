@@ -713,7 +713,7 @@ def _gates(computed: dict[str, dict[str, Any]], facts: dict[str, Any]) -> list[d
          "reviewer": "grounding-auditor", "phase": "Fase 8"},
         {"id": "G4", "name": "Diagram & Raster Gate", "status": "PASS" if facts["figures"] else "PENDING",
          "criteria": "Compilation check of TikZ diagrams, methodological schemes and vector figures.",
-         "reviewer": "figure-auditor", "phase": "Fase 9"},
+         "reviewer": "figure-auditor + figure-visual-reviewer", "phase": "Fase 9"},
     ]
 
 

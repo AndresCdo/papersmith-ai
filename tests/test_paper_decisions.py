@@ -2567,7 +2567,7 @@ class DatasetPlacementCandidateDerivationTests(unittest.TestCase):
     """the-skill-stops-trusting-memory, item 1: `paper_declarations.
     MM_DATASET_ID`/`ES_DATASET_ID` are gone. `dataset_placement_candidates`
     derives the same two ids from the corpus's own `requires_facts`/
-    `optional` shape instead -- SKILL.md:154-158, "block ids are shape
+    `optional` shape instead -- references/safety-net.md ("What 'shape only' means for block ids"), "block ids are shape
     only ... never validates an id against a list of what should exist"."""
 
     def test_against_the_real_shipped_corpus(self) -> None:

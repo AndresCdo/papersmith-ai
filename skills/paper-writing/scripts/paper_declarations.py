@@ -1490,7 +1490,7 @@ def infer_related_work(corpus, opened_ids) -> bool:
 
 def dataset_placement_candidates(corpus) -> dict:
     """Pure: the dataset-placement candidate block, per section, DERIVED
-    from the corpus itself rather than hardcoded (SKILL.md:154-158, "block
+    from the corpus itself rather than hardcoded (references/safety-net.md ("What 'shape only' means for block ids"), "block
     ids are shape only ... never validates an id against a list of what
     should exist" -- WHICH ids exist is `sections/*.md`'s business, never
     this engine's). A candidate is any block whose own contract REQUIRES

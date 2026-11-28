@@ -2470,18 +2470,9 @@ nothing was asserted without a run having checked it.
 
 **Known limitations.**
 
-*`SKILL.md` states a count that is no longer true about its own shipped data.*
-`SKILL.md:453-454` says today: *"A header declaring neither is
-schema-valid — none of the ten shipped contracts carry `mode` yet"*. Measured
-directly: 10 of 10 `sections/*.md` already carry `mode` in the exact form the same
-document describes two paragraphs earlier (`rg -n '"mode"' sections/*.md`
-returns ten matches). The drift comes from two commits (`d99ee93`, `9986e11`) that
-took coverage to 10/10 before a later commit explicitly focused on "stale
-`SKILL.md` content" (`eab6496`) touched that same file without correcting this
-sentence.
-**How it is fixed:** correct the sentence to "the 10 shipped contracts already
-carry `mode`" and, if it is not to drift again, have a test read the real count
-from `sections/*.md` rather than have `SKILL.md` repeat it by hand.
+*Resolved: the `mode` count.* The skill once said none of the ten shipped
+contracts carried `mode` while all ten did (commits `d99ee93`, `9986e11`);
+`skills/paper-writing/references/write.md` now says ten of the ten.
 
 *The build accumulates symbols with no production caller, and the count of how
 many there are is no longer reliable even by citing the commit history itself.*

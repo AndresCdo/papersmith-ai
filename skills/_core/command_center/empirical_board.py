@@ -3004,7 +3004,7 @@ def _gates(ctx: Context) -> list[dict[str, Any]]:
          "reviewer": "grounding-auditor", "phase": writing},
         {"id": "G4", "name": "Diagram & Raster Gate", "status": "PASS" if facts["figures"] else "PENDING",
          "criteria": "Compilation check of TikZ diagrams, methodological schemes and vector figures.",
-         "reviewer": "figure-auditor", "phase": paper},
+         "reviewer": "figure-auditor + figure-visual-reviewer", "phase": paper},
     ]
 
 

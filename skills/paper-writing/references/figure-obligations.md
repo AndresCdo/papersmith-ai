@@ -87,8 +87,12 @@ running out of bounds, legend problems) is that agent's alone to judge. It
 runs under its own gate below; when it already returned a verdict on the
 same `paper/Figures/<id>.pdf` bytes (the `diagram-author` loop ran it and the
 figure was not rendered again since), relay that verdict beside the audit
-instead of spending a second call. When its gate does not hold, say so beside
-the audit: the by-eye checks are owed, never passed.
+instead of spending a second call, naming the sha256 of the PDF both verdicts
+read; when the hashes differ, or none was recorded, run the pass again. When
+its gate does not hold, say so beside the audit: the by-eye checks are owed,
+never passed. They are cleared by running the `figure-visual-reviewer` pass on
+the current PDF once its gate holds (in a later session, `render` the figure
+again: it spends nothing when the source compiles unchanged).
 
 **Judging a rendered diagram by eye delegates to the `figure-visual-reviewer` agent.**
 After `render` reports `success` (its audit reads `pass`), and wherever
