@@ -18,6 +18,10 @@ number is `0`, breaking changes can still arrive without a major bump.
   experimental-implementation are now cores under 50 KB with verbatim `references/` slices;
   their agents name only the slices they apply, and `tests/test_skill_read_budget.py` keeps every
   `SKILL.md` and Markdown reference inside the 50 KB single read of Pi and OpenCode.
+- **One source per agent procedure.** The two walk agents read one shared procedure
+  (`skills/_core/implementation/walk-procedure.md`) instead of two drifting copies, and each figure
+  check has one owner: `figure-auditor` measures, `figure-visual-reviewer` judges by eye, and the
+  orchestrator runs both wherever a figure is audited.
 - **Agents read only what they apply.** `skills/paper-writing/SKILL.md` was 220 KB and 13
   agents were told to load it whole; Pi and OpenCode read 50 KB per call and Claude Code about
   25k tokens, so no agent reached the `write` pipeline in one read. The skill is now a 23 KB
