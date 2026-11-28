@@ -13,6 +13,11 @@ number is `0`, breaking changes can still arrive without a major bump.
 
 ## Unreleased
 
+- **Every skill file fits one read.** proposal-implementation (267 KB plus a 177 KB usage
+  guide), remote-execution (186 KB), skill-audit, both deliberation skills and
+  experimental-implementation are now cores under 50 KB with verbatim `references/` slices;
+  their agents name only the slices they apply, and `tests/test_skill_read_budget.py` keeps every
+  `SKILL.md` and Markdown reference inside the 50 KB single read of Pi and OpenCode.
 - **Agents read only what they apply.** `skills/paper-writing/SKILL.md` was 220 KB and 13
   agents were told to load it whole; Pi and OpenCode read 50 KB per call and Claude Code about
   25k tokens, so no agent reached the `write` pipeline in one read. The skill is now a 23 KB
