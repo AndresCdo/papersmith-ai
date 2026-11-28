@@ -115,7 +115,7 @@ themselves.
 - `outcome-not-in-protocol` (warning): the log analysed an outcome the locked protocol does not name.
 - `protocol-outcome-not-analysed` (warning): an outcome of the locked protocol has no confirmatory entry in the log.
 
-The analysis log and its labels are the empirical module's ([`skills/_core/empirical/README.md`](../_core/empirical/README.md)); an agent never relabels an entry and never changes the `outcomes` fact to silence a switch.
+The analysis log and its labels are the empirical module's ([`skills/_core/empirical/README.md`](../../_core/empirical/README.md)); an agent never relabels an entry and never changes the `outcomes` fact to silence a switch.
 
 ### Putting back matter in order: `reorder`
 

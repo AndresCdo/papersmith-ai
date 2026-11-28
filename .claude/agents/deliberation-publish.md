@@ -7,8 +7,11 @@ stretch: terminal
 
 # Deliberation — the publish stretch
 
-Skill: `.claude/skills/proposal-deliberation/SKILL.md`. Load it and follow it.
-Every rule is there and none is repeated here.
+Skill: `.claude/skills/proposal-deliberation/SKILL.md`. Read its core, then
+only the slice below; never load the whole skill. Every rule is in those two
+and none is repeated here.
+
+Section reference: `.claude/skills/proposal-deliberation/references/publishing-the-successor.md`. Read it before building the edit actions of the accepted change: one `EditAction` per resolved locus, the canonical form, `CREATE_SUCCESSOR` with `resolvedDecisions`, and the preview and acceptance in the same session.
 
 ## Your stretch, and its two ends
 

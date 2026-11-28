@@ -48,6 +48,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Sequence
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from skill_text import skill_text  # noqa: E402  (path set above)
+
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 
@@ -6099,7 +6102,7 @@ class CredentialTransportDoctrineTests(unittest.TestCase):
         return rows
 
     def _rows(self) -> list:
-        return self._table_rows(SKILL_MD.read_text(encoding="utf-8"), self.HEADER)
+        return self._table_rows(skill_text(SKILL_MD), self.HEADER)
 
     def test_every_row_is_complete_and_every_id_is_named_once(self) -> None:
         rows = self._rows()
@@ -6159,7 +6162,7 @@ class CredentialTransportDoctrineTests(unittest.TestCase):
             ADAPTER_SCRIPT,
             REPOSITORY_ROOT / "skills/remote-execution/scripts/credentials.py",
         ):
-            text = path.read_text(encoding="utf-8")
+            text = skill_text(path)
             for claim in retracted:
                 self.assertNotIn(claim, text, f"{claim!r} still stated in {path}")
 
@@ -10720,7 +10723,7 @@ class AcceleratorRequestDoctrineTests(unittest.TestCase):
         for path in (KAGGLE_SCRIPT, SKILL_MD):
             # Whitespace-normalized, so the claim can wrap across lines the
             # way prose in both files already does.
-            text = " ".join(path.read_text(encoding="utf-8").lower().split())
+            text = " ".join(skill_text(path).lower().split())
             self.assertIn("a request, not a receipt", text, str(path))
             self.assertIn("detail", text, str(path))
 
@@ -13533,7 +13536,7 @@ class PinConditionDoctrineTests(unittest.TestCase):
         return rows
 
     def test_the_table_documents_every_condition_in_pin_conditions_order(self) -> None:
-        rows = self._table_rows(SKILL_MD.read_text(encoding="utf-8"), self.HEADER)
+        rows = self._table_rows(skill_text(SKILL_MD), self.HEADER)
         documented = [row[1].strip("`") for row in rows]
         expected = list(JOBFOLDER.PIN_CONDITIONS)
 
@@ -13551,7 +13554,7 @@ class PinConditionDoctrineTests(unittest.TestCase):
         self.assertEqual(documented, expected, "the table's order is the contract")
 
     def test_every_row_names_where_it_is_enforced_and_what_it_names(self) -> None:
-        rows = self._table_rows(SKILL_MD.read_text(encoding="utf-8"), self.HEADER)
+        rows = self._table_rows(skill_text(SKILL_MD), self.HEADER)
         for row in rows:
             self.assertEqual(len(row), 5, row)
             for cell in row:
@@ -13561,22 +13564,22 @@ class PinConditionDoctrineTests(unittest.TestCase):
         """One implementation, two callers. A row that named only
         `generate-job` would describe the code before this change.
         """
-        rows = self._table_rows(SKILL_MD.read_text(encoding="utf-8"), self.HEADER)
+        rows = self._table_rows(skill_text(SKILL_MD), self.HEADER)
         for row in rows:
             enforced_at = row[3]
             self.assertIn("generate-job", enforced_at, row)
             self.assertIn("submit", enforced_at, row)
 
     def test_doctrine_states_the_tool_never_commits_or_pushes(self) -> None:
-        text = SKILL_MD.read_text(encoding="utf-8")
+        text = skill_text(SKILL_MD)
         self.assertIn("never commits or pushes on your behalf", text)
 
     def test_doctrine_states_there_is_no_dirty_tree_escape_hatch(self) -> None:
-        text = SKILL_MD.read_text(encoding="utf-8")
+        text = skill_text(SKILL_MD)
         self.assertIn("no dirty-tree escape hatch", text)
 
     def test_doctrine_documents_the_refuse_versus_report_asymmetry(self) -> None:
-        text = SKILL_MD.read_text(encoding="utf-8").lower()
+        text = skill_text(SKILL_MD).lower()
         self.assertIn("refuses at a decision point", text)
         self.assertIn("only reports", text)
 
@@ -13761,7 +13764,7 @@ class PinConditionOrdinalGuardTests(unittest.TestCase):
         """
         offenses = []
         for path, mask_tables, bridge_comments in self._SCANNED_FILES:
-            text = path.read_text(encoding="utf-8")
+            text = skill_text(path)
             for line_number, matched in _pin_condition_prose_violations(
                 text, mask_tables=mask_tables, bridge_comments=bridge_comments
             ):
@@ -18506,7 +18509,7 @@ class NotebookRepoRootCellTests(unittest.TestCase):
         `SKILL.md` prints are read back out of `runner_invoke.py`, so
         renaming either one without editing the doctrine goes red here.
         """
-        doctrine = SKILL_MD.read_text(encoding="utf-8")
+        doctrine = skill_text(SKILL_MD)
         for variable in (RUNNER_INVOKE.CLONE_ROOT_ENV,
                          RUNNER_INVOKE.CLONE_COMMIT_ENV):
             self.assertIn(f"`{variable}`", doctrine,
@@ -19973,9 +19976,7 @@ class FrontDoorRosterTests(unittest.TestCase):
         self.assertTrue(
             declared, "no subcommand was recovered from the parser at all; "
             "this test would pass on an empty roster by accident")
-        text = (REPOSITORY_ROOT
-                / "skills/remote-execution/SKILL.md").read_text(
-                    encoding="utf-8")
+        text = skill_text(REPOSITORY_ROOT / "skills/remote-execution/SKILL.md")
         description = _commands_section(text)
         # Every accepted name -- at any nesting depth -- must be named at its
         # own backtick boundary. A nested command is written the way a
@@ -20013,9 +20014,7 @@ class FrontDoorRosterTests(unittest.TestCase):
             "the nested subcommand this test pins ('record') was not found "
             f"among the parser's nested names ({sorted(nested_names)}); it "
             "may have moved or been renamed")
-        text = (REPOSITORY_ROOT
-                / "skills/remote-execution/SKILL.md").read_text(
-                    encoding="utf-8")
+        text = skill_text(REPOSITORY_ROOT / "skills/remote-execution/SKILL.md")
         description = _commands_section(text)
         self.assertIn(
             "`record`", description,
@@ -20227,7 +20226,7 @@ class AdapterEnvironmentTests(unittest.TestCase):
         that imports a packaged client and the package it imports, not the
         retired bare-CLI framing this section used to carry instead.
         """
-        text = SKILL_MD.read_text(encoding="utf-8")
+        text = skill_text(SKILL_MD)
         section = text.split("## Environment", 1)
         self.assertEqual(len(section), 2, "no Environment section to hold")
         body = section[1].split("\n## ", 1)[0]
@@ -20265,7 +20264,7 @@ class DoctrinePinTests(unittest.TestCase):
     # -- frontmatter description -------------------------------------------
 
     def _description(self) -> str:
-        text = SKILL_MD.read_text(encoding="utf-8")
+        text = skill_text(SKILL_MD)
         match = re.search(r'^description:\s*"(.*)"\s*$', text, re.MULTILINE)
         self.assertIsNotNone(
             match, "SKILL.md's frontmatter has no single-line description: field"
@@ -20290,7 +20289,7 @@ class DoctrinePinTests(unittest.TestCase):
     def _scope(self) -> str:
         """The body's **Scope.** paragraph: the long form of the description,
         kept out of the always-loaded listing and read when the skill runs."""
-        text = SKILL_MD.read_text(encoding="utf-8")
+        text = skill_text(SKILL_MD)
         match = re.search(r"^\*\*Scope\.\*\* (.*)$", text, re.MULTILINE)
         self.assertIsNotNone(match, "SKILL.md's body has no **Scope.** paragraph")
         return match.group(1)
@@ -20322,14 +20321,14 @@ class DoctrinePinTests(unittest.TestCase):
             REPOSITORY_ROOT / "skills/remote-execution/scripts/credentials.py",
             KAGGLE_DRIVER_SCRIPT,
         ):
-            text = " ".join(path.read_text(encoding="utf-8").lower().split())
+            text = " ".join(skill_text(path).lower().split())
             for claim in self.RETIRED_ENVIRONMENT_CLAIMS:
                 self.assertNotIn(claim, text, f"{claim!r} still stated in {path}")
 
     def test_environment_names_the_driver_script_and_kagglesdk_as_the_exception(
         self,
     ) -> None:
-        text = SKILL_MD.read_text(encoding="utf-8")
+        text = skill_text(SKILL_MD)
         section = text.split("## Environment", 1)
         self.assertEqual(len(section), 2, "no Environment section to hold")
         body = section[1].split("\n## ", 1)[0]
@@ -22648,7 +22647,7 @@ class ObjectiveFlowTests(unittest.TestCase):
         """Held equal to the data, scoped to the section's own table -- a
         whole-document search finds these words everywhere and would stay
         green through a renamed row."""
-        skill = SKILL_MD.read_text(encoding="utf-8")
+        skill = skill_text(SKILL_MD)
         start = skill.index("## The objective flow")
         table = skill[start:skill.index("**Arrival:**", start)]
         rows = [line for line in table.splitlines() if line.startswith("| `")]
@@ -25849,8 +25848,7 @@ class SessionDeadlineTests(unittest.TestCase):
         self.assertEqual(composed[RUNNER_INVOKE.SESSION_DEADLINE_ENV], "1234567890")
 
     def test_the_skill_documents_the_deadline_and_the_session_rule(self) -> None:
-        text = (REPOSITORY_ROOT / "skills/remote-execution/SKILL.md").read_text(
-            encoding="utf-8")
+        text = skill_text(REPOSITORY_ROOT / "skills/remote-execution/SKILL.md")
         self.assertIn("FORGE_SESSION_DEADLINE", text)
         self.assertIn("## Sessions, checkpoints and resume", text)
         self.assertIn("resubmit only the remaining units", text.lower())
@@ -27171,8 +27169,7 @@ class KernelCarryTests(unittest.TestCase):
         self.assertTrue(parser.parse_args(base + ["--no-carry"]).no_carry)
 
     def test_the_docs_describe_the_automatic_carry(self) -> None:
-        skill = (REPOSITORY_ROOT / "skills/remote-execution/SKILL.md").read_text(
-            encoding="utf-8")
+        skill = skill_text(REPOSITORY_ROOT / "skills/remote-execution/SKILL.md")
         for needle in ("--carry-path", "--no-carry", "FORGE_CARRY_IN",
                        "CARRY_WORKER_MISMATCH", "carry: unsupported", "carriedFrom"):
             self.assertIn(needle, skill)
@@ -27545,7 +27542,7 @@ class KernelInputDatasetTests(unittest.TestCase):
     # -- S4: docs --------------------------------------------------------------
 
     def test_the_docs_describe_job_inputs(self) -> None:
-        skill = SKILL_MD.read_text(encoding="utf-8")
+        skill = skill_text(SKILL_MD)
         for needle in ("--input-dataset", "inputDatasets", "FORGE_INPUT_DATASETS",
                        "inputs: unsupported", "inputs: attached", "INPUT_DATASETS_ROOT"):
             self.assertIn(needle, skill)

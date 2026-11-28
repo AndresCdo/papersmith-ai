@@ -16,8 +16,12 @@ permission:
 
 # Experimental implementation — the build stretch
 
-Skill: `skills/experimental-implementation/SKILL.md`. Load it and follow it.
-Every rule is there and none is repeated here.
+Skill: `skills/experimental-implementation/SKILL.md`. Read its core (the objective flow,
+the delegation map and the gates), then only the slices below; never load the
+whole skill. Every rule lives in those files and is not repeated here.
+
+Section reference: `skills/experimental-implementation/references/documents.md`. Read it before writing any module: the two declared documents, each verified on its own claim vocabulary.
+Section reference: `skills/experimental-implementation/references/locating-experiments.md`. Read it before writing a module's `__provenance__`: how an experiment is located, the shared `__implementation__`, and when `Data/` is demanded.
 
 ## Your stretch, and its two ends
 
@@ -142,8 +146,9 @@ remote run:
    rather than moving.
 
 The details live in `skills/remote-execution/SKILL.md`, **The
-session-chain rule** and **Sessions, checkpoints and resume**, and
-`skills/remote-parallelism/SKILL.md`.
+session-chain rule**, in
+`skills/remote-execution/references/sessions.md`, **Sessions,
+checkpoints and resume**, and `skills/remote-parallelism/SKILL.md`.
 
 A job that reads a public dataset declares it with `generate-job
 --input-dataset <owner>/<slug>` (repeatable). A pushed kernel is a
@@ -154,7 +159,7 @@ unsupported`. Either way the runner exports `FORGE_INPUT_DATASETS` before the
 entrypoint, a JSON object mapping each ref to its mounted directory or to
 null: the target reads the mounted directory when there is one and downloads
 the dataset only when the value is null. The details live in
-`skills/remote-execution/SKILL.md`, **Job inputs**.
+`skills/remote-execution/references/job-inputs.md`, **Job inputs**.
 
 Before any rehearsal of a job -- its first, and the first after a re-pin --
 run `remote_cli preflight --target <repo> --entrypoint <job folder>/runner.ipynb`

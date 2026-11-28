@@ -24,6 +24,27 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 
+// `SKILL.md` with every `Stage reference:` and `Section reference:` line
+// replaced, in place, by the file it names -- the one text
+// `tests/skill_text.py::skill_text` reads, so a pure move of a section into
+// `references/` leaves this test reading the same bytes it read before.
+const STAGE_REFERENCE_RE = /^Stage reference: `nextStep: "[a-z0-9-]+"` is in `(references\/[a-z0-9-]+\.md)`\. Read it when `probe` reports this `nextStep`\.$/gm;
+const SECTION_REFERENCE_RE = /^Section reference: `(references\/[a-z0-9-]+\.md)`\. Read it [^\n]+\.$/gm;
+async function expandReferences(skillMd, text, re) {
+	const parts = [];
+	let last = 0;
+	for (const match of text.matchAll(re)) {
+		const body = await readFile(path.join(path.dirname(skillMd), match[1]), 'utf8');
+		parts.push(text.slice(last, match.index), body.replace(/\n+$/, ''));
+		last = match.index + match[0].length;
+	}
+	return parts.join('') + text.slice(last);
+}
+async function readSkillText(skillMd) {
+	const text = await readFile(skillMd, 'utf8');
+	return expandReferences(skillMd, await expandReferences(skillMd, text, STAGE_REFERENCE_RE), SECTION_REFERENCE_RE);
+}
+
 const ENGINE_PATH = path.resolve('skills/_core/deliberation/engine/cli.mjs');
 const SKILLS_DIR = path.resolve('skills');
 const AGENTS_DIR = path.resolve('.claude/agents');
@@ -74,7 +95,7 @@ async function doctrineDocuments() {
 	const docs = [];
 	for (const skill of skills) {
 		const file = path.join(SKILLS_DIR, skill, 'SKILL.md');
-		docs.push({ label: `${skill}/SKILL.md`, skill, kind: 'skill', text: await readFile(file, 'utf8') });
+		docs.push({ label: `${skill}/SKILL.md`, skill, kind: 'skill', text: await readSkillText(file) });
 	}
 	const agents = await readdir(AGENTS_DIR, { withFileTypes: true });
 	for (const entry of agents) {

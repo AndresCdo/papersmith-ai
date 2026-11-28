@@ -11,6 +11,7 @@ panel offers is a server-side constant. The renderer runs under node.
 """
 
 from __future__ import annotations
+from skill_text import skill_text  # noqa: E402  (tests/ is on pytest's path)
 
 import builtins
 import io
@@ -125,7 +126,7 @@ class ColabRowTests(_Env):
         self.run_mock.assert_not_called()
 
     def test_the_install_command_is_the_pin_remote_execution_documents(self) -> None:
-        text = REMOTE_EXECUTION_DOC.read_text(encoding="utf-8")
+        text = skill_text(REMOTE_EXECUTION_DOC)
         pins = [line.strip() for line in text.splitlines()
                 if line.strip().startswith("uv tool install") and "google-colab-cli" in line]
         self.assertTrue(pins, "remote-execution no longer documents a pinned Colab CLI install")

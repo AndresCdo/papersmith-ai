@@ -12,8 +12,12 @@ commandExecutionPolicy: "sandbox"
 
 # Experimental Deliberation — the publish stretch
 
-Skill: `skills/experimental-deliberation/SKILL.md`. Load it and follow
-it. Every rule is there and none is repeated here.
+Skill: `skills/experimental-deliberation/SKILL.md`. Read its core,
+then only the slices below; never load the whole skill. Every rule is in
+those and none is repeated here.
+
+Section reference: `skills/experimental-deliberation/references/applying-an-approved-change.md`. Read it before resolving the entry, composing the replacement and publishing the accepted change.
+Section reference: `skills/experimental-deliberation/references/canonical-form.md`. Read it before composing the replacement: the verification tags, the empty report cells, what a baseline owes and the two declarations a plan owes, each of which blocks outright.
 
 ## Your stretch, and its two ends
 

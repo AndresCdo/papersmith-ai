@@ -1332,7 +1332,7 @@ def read_events(path: Path) -> list[dict]:
 def append_event(path: Path, event: dict) -> None:
     """Append one JSON line to `.implementation/position.jsonl`, creating it.
 
-    Append-only, on purpose: `remote-execution/SKILL.md`'s own rationale for
+    Append-only, on purpose: `remote-execution/references/ledger-format.md`'s rationale for
     its ledger ("Why append, not a status record") applies unchanged here — a
     lost append is detectable (the newest `gate` a caller expects is simply
     missing), and a lost in-place mutation is not.

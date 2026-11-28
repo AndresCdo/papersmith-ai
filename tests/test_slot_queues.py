@@ -16,6 +16,7 @@ v0.39.0 by running this file as a script before the change).
 Run with: python -m pytest -q tests/test_slot_queues.py
 """
 from __future__ import annotations
+from skill_text import skill_text  # noqa: E402  (tests/ is on pytest's path)
 
 import json
 import re
@@ -1215,8 +1216,7 @@ class SlotQueueDocTests(unittest.TestCase):
     """The skill and the changelog state slot queues, naming no service."""
 
     def test_the_skill_and_the_changelog_state_slot_queues(self) -> None:
-        skill = (REPOSITORY_ROOT / "skills/remote-execution/SKILL.md").read_text(
-            encoding="utf-8")
+        skill = skill_text(REPOSITORY_ROOT / "skills/remote-execution/SKILL.md")
         rule = skill.split("**Slot queues.**", 1)[1].split("\n  - ", 1)[0]
         for needle in ("FORGE_RUN_UNITS", "`queues`", "`sessionFit`", "--timing", "--stage",
                        "unitsPerSession", "PLACEMENT_NOT_CONSENTED", "same account",

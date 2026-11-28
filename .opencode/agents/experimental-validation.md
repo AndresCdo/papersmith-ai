@@ -16,8 +16,11 @@ permission:
 
 # Experimental Deliberation — the validation stretch
 
-Skill: `skills/experimental-deliberation/SKILL.md`. Load it and follow
-it. Every rule is there and none is repeated here.
+Skill: `skills/experimental-deliberation/SKILL.md`. Read its core,
+then only the slice below; never load the whole skill. Every rule is in those
+two and none is repeated here.
+
+Section reference: `skills/experimental-deliberation/references/canonical-form.md`. Read it before searching: the verification-tag convention every URL you hand back carries, what a baseline owes (its repository URL and venue year) and the dataset and validation-scheme declarations this stretch closes.
 
 ## Your stretch, and its two ends
 

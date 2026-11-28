@@ -24,6 +24,27 @@ import path from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
 
+// `SKILL.md` with every `Stage reference:` and `Section reference:` line
+// replaced, in place, by the file it names -- the one text
+// `tests/skill_text.py::skill_text` reads, so a pure move of a section into
+// `references/` leaves this test reading the same bytes it read before.
+const STAGE_REFERENCE_RE = /^Stage reference: `nextStep: "[a-z0-9-]+"` is in `(references\/[a-z0-9-]+\.md)`\. Read it when `probe` reports this `nextStep`\.$/gm;
+const SECTION_REFERENCE_RE = /^Section reference: `(references\/[a-z0-9-]+\.md)`\. Read it [^\n]+\.$/gm;
+async function expandReferences(skillMd, text, re) {
+	const parts = [];
+	let last = 0;
+	for (const match of text.matchAll(re)) {
+		const body = await readFile(path.join(path.dirname(skillMd), match[1]), 'utf8');
+		parts.push(text.slice(last, match.index), body.replace(/\n+$/, ''));
+		last = match.index + match[0].length;
+	}
+	return parts.join('') + text.slice(last);
+}
+async function readSkillText(skillMd) {
+	const text = await readFile(skillMd, 'utf8');
+	return expandReferences(skillMd, await expandReferences(skillMd, text, STAGE_REFERENCE_RE), SECTION_REFERENCE_RE);
+}
+
 const execFileAsync = promisify(execFile);
 const repoRoot = process.cwd();
 const skillDir = path.join(repoRoot, 'skills/experimental-deliberation');
@@ -34,7 +55,10 @@ const usageMdPath = path.join(skillDir, 'references/usage.md');
 // This skill's own profile: where its managed revisions live and which headings its engine writes.
 const { createJiti } = await import('jiti');
 const { profile } = await createJiti(import.meta.url).import(path.join(skillDir, 'profile.ts'));
+// Raw for its own headings: a `../SKILL.md#anchor` link resolves in the core
+// itself. Expanded for what it says: its moved slices say it too.
 const skillMd = await readFile(skillMdPath, 'utf8');
+const skillText = await readSkillText(skillMdPath);
 const usageMd = await readFile(usageMdPath, 'utf8');
 
 // ---------------------------------------------------------------------------
@@ -201,7 +225,7 @@ test('every heading usage.md and SKILL.md say the engine writes is one it actual
 	assert.ok(renderedV1, 'the worked example rendered no v1 to compare against');
 	const v1Headings = new Set([...renderedV1.matchAll(/^(#{1,6} .+?)\s*$/gm)].map(m => m[1]));
 	const changeHeader = profile.artifact.changeHeader ? `## ${profile.artifact.changeHeader.heading}` : null;
-	for (const [name, markdown] of [['usage.md', usageMd], ['SKILL.md', skillMd]]) {
+	for (const [name, markdown] of [['usage.md', usageMd], ['SKILL.md', skillText]]) {
 		const named = namedEngineHeadings(markdown);
 		assert.ok(name !== 'usage.md' || named.some(item => item.kind === 'heading'), 'usage.md names no engine-written heading -- this check compared nothing');
 		for (const { heading, kind } of named) {

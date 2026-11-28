@@ -10,6 +10,7 @@ is recorded and checked.
 """
 
 from __future__ import annotations
+from skill_text import skill_text  # noqa: E402  (tests/ is on pytest's path)
 
 import builtins
 import contextlib
@@ -226,6 +227,6 @@ class InstallPinTests(unittest.TestCase):
         repo = Path(__file__).resolve().parents[1]
         sys.path.insert(0, str(repo / "skills" / "_core"))
         from command_center import terminal
-        skill = (repo / "skills" / "remote-execution" / "SKILL.md").read_text(encoding="utf-8")
+        skill = skill_text(repo / "skills" / "remote-execution" / "SKILL.md")
         self.assertIn(colab.INSTALL_COMMAND, skill)
         self.assertEqual(terminal.COLAB_CLI_INSTALL, colab.INSTALL_COMMAND)
