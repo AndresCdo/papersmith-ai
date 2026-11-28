@@ -22,10 +22,12 @@
   "experiments-tutor",
   "figure-review",
   "hyperparameter-search",
+  "idea-shaping",
   "journal-finder",
   "kaggle-accounts",
   "math-tutor",
   "paper-ingestion",
+  "paper-type",
   "paper-writing",
   "pixelrag",
   "plausibility",
@@ -35,6 +37,7 @@
   "remote-execution",
   "remote-parallelism",
   "skill-audit",
+  "study-protocol-deliberation",
   "ui-github",
   "upgrade-project"
  ]

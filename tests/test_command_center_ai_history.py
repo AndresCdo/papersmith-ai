@@ -195,7 +195,7 @@ class AiHistoryTests(unittest.TestCase):
         view = ai_history.build_ai_history(
             self.root, [_fase("harness", "PASS", 1, "G-HARNESS")],
             sessions={"claude-code": self.root / "nope", "pi": self.root / "nope",
-                      "opencode": self.root / "nope.db"})
+                      "opencode": self.root / "nope.db", "antigravity": self.root / "nope.db"})
         chats = view["sources"]["chats"]
         self.assertEqual({k: v["status"] for k, v in chats.items()},
                          {"claude-code": "absent", "pi": "absent", "opencode": "absent",

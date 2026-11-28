@@ -24,6 +24,9 @@ Every top-level skill is projected as an OpenCode slash command under
 loads its `skills/<name>/SKILL.md` and takes your text as `$ARGUMENTS`. That
 directory is a derived artifact — regenerate it with the script (`--check` reports
 drift and exits non-zero) instead of editing it by hand.
+Each command body scores `$ARGUMENTS` with the prompt gate's deterministic
+check before following its skill, and reads `skills/prompt-gate/SKILL.md` only
+when that check does not pass.
 
 ## Safety plugin
 
@@ -62,8 +65,9 @@ These are the eleven phases the command center (`smith ui`) shows under
 panel that owns the work. The dashboard locks each phase until the one before
 it is verified from its evidence on disk, with an explicit override, and every
 skill refuses when its input is missing. Each `smith ui` start regenerates the
-board's derived artifacts (the SOTA atlas page, the manuscript graph, the
-novelty graph, the wiring health; `--no-refresh` skips it), and the topbar's
+board's derived artifacts (the ideas sync, the SOTA atlas page, the
+manuscript graph, the novelty graph, the wiring health; `--no-refresh` skips
+it), and the topbar's
 "Update board" button does it again and reports the current phase, the steps
 it still owes and the open or failed gates. These phases are the experimental
 (applied-AI) line. A workspace created with another `smith init --kind` (review,
@@ -213,7 +217,12 @@ instead.
 7. **Declarations**: `/paper-writing mark …` records each decision of the
    paper (authorship, funding, data and code, ethics, language, style).
 8. **Writing**: `/paper-writing` writes one named block at a time. Every
-   claim needs a source that holds it (`resolve`). The paper describes and
+   claim needs a source that holds it (`resolve`). The `redactor` drafts a
+   block, `write --precheck` runs every deterministic check, and
+   `contract-auditor` and `section-grounding-auditor` judge the same draft in
+   parallel; the block is written only when both pass. One re-draft is shared
+   by both judges; when it fails again, `write` refuses `AUDIT_EXHAUSTED` and
+   the operator decides. The paper describes and
    discusses only the final, approved experiments, models and results, and
    only what its figures and tables show: never the rounds, pilot runs, proof
    of concept or superseded revisions behind them. A limitation names a
@@ -226,7 +235,8 @@ instead.
    key has no record there. A paper it cannot resolve, offline included, keeps
    a record and passes, listed under the report's `warnings` (`CITED_SOURCE_WITHOUT_TITLE`, `CITED_SOURCE_WITHOUT_ABSTRACT`). Then `smith atlas coverage .` lists the cited papers the SOTA constellation draws only as placeholders: their abstracts go to the pool (`sota-scout`) and their systems to the constellation (`sota-grapher`).
 9. **Figures**: `/figure-review <figure id>` checks a compiled
-   `paper/Figures/<id>.pdf`.
+   `paper/Figures/<id>.pdf`. Wherever a figure is audited, `figure-auditor`
+   measures it and `figure-visual-reviewer` judges it by eye (gate G4).
 10. **Paper**: compile `paper/main.tex` to `paper/main.pdf` (dashboard:
     the PDF preview tab, whose style and redundancy panel scores each
     section from 0 to 100).

@@ -17,7 +17,9 @@ Every top-level skill under `skills/` is also generated as a Pi prompt template
 in `.pi/prompts/<name>.md`, so it can be invoked as `/<name>`. Each template
 loads that skill's `SKILL.md` and passes your text through as `$ARGUMENTS`. The
 directory is a framework artifact that `smith upgrade` restores, so do not
-edit it by hand.
+edit it by hand. Each template scores `$ARGUMENTS` with the prompt gate's
+deterministic check before following its skill, and reads
+`skills/prompt-gate/SKILL.md` only when that check does not pass.
 
 ## Precedence
 

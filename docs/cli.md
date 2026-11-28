@@ -709,7 +709,9 @@ smith ui . --publish-pages --yes --no-ai-history
 
 **Board refresh.** When the server starts it regenerates, in the background,
 every artifact the board draws from local files without a key or the network:
-the SOTA atlas page (`sota-pool/atlas.html`, through the workspace's own
+first the ideas sync (`idea_sync.py`: the pillars, hypotheses and problem tree
+of `.papersmith/model_spec.json` brought to the latest proposal revision's sky
+overlay, retiring what that revision dropped), then the SOTA atlas page (`sota-pool/atlas.html`, through the workspace's own
 `check_atlas.py` and `render_atlas.py`, written only when the check passes),
 the atlas manuscript layer, the manuscript graph
 (`.papersmith/manuscript_graph.json`), the novelty graph's viewer copy

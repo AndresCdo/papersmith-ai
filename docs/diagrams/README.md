@@ -26,7 +26,7 @@ number it carries:
   `.papersmith/model_spec.json`), each locked until the one before it exists —
   and the `/math-tutor`; its last row holds `smith ui` and the topbar's
   *Update board*: each dashboard start regenerates the board's derived
-  artifacts (the SOTA atlas page, the atlas manuscript layer, the manuscript
+  artifacts (the ideas sync, the SOTA atlas page, the atlas manuscript layer, the manuscript
   graph, the novelty graph and the wiring health; `--no-refresh` skips it),
   and the button (`POST /api/board/refresh`) does it again and reports the
   current phase, its missing steps and the open or failed gates;
@@ -54,10 +54,18 @@ number it carries:
   <line>`, `manifest.LINES`): the experimental line these lanes draw, the review
   line (`/systematic-review`, `review_cli.py`, the nine PRISMA 2020 section
   contracts) and six empirical lines, each with a flow page of its own (below).
-  Lane 8 draws `ai-auditor` (the writing
-  quality behind `ai_audit` and `humanize`) and lane 9 `figure-visual-reviewer`
-  (a rendered diagram judged by eye once its mechanical audit passed). Lane 10
-  draws the PDF preview tab, which carries the style and redundancy panel and
+  Lane 8 draws the write loop of one block: `style-sampler` and the `redactor`
+  (which self-checks its draft against the disqualifiers), `write --precheck`
+  (every deterministic check, before any judge), `contract-auditor` and
+  `section-grounding-auditor` judging the same draft in parallel, and
+  `paper_cli.py write`, which writes the block only when both pass; when the
+  one shared re-draft fails again it records `escalated` and refuses
+  `AUDIT_EXHAUSTED`, drawn as the operator's stop on a third row. It also draws
+  `ai-auditor` (the writing quality behind `ai_audit` and `humanize`). Lane 9
+  draws `figure-auditor`, which measures a figure (`figure audit`,
+  `figure-review probe` and `measure`), and `figure-visual-reviewer`, which
+  judges the same figure by eye; the orchestrator runs both, and G4 names both.
+  Lane 10 draws the PDF preview tab, which carries the style and redundancy panel and
   the final judge panel: the `paper-reviewer` returns one round, `/paper-writing`
   records it with `paper_cli.py review --input <round.json>` in
   `.papersmith/paper_review.json`, and the tab shows the verdict per round
@@ -168,7 +176,7 @@ gate's: Archify's grid search, which routes an edge around nodes it has no
 relationship with, gives up on a scene of more than 80 obstacles
 (`maximumObstacleCount`), and an authored `via` cannot replace it, because only
 two automatic routes may cross (with a halo) -- an authored crossing is a
-showcase error. The flow is at 130 components, so every edge has to be routable
+showcase error. The flow is at 133 components, so every edge has to be routable
 without the grid: between row neighbours, straight down a column, or through
 the corridor between two rows. That is why the dashed `replication` ->
 `expBuild` arrow is gone (its relation lives in the `expBuild` tag and in the
@@ -181,7 +189,7 @@ Any new edge that only the grid can route fails at the current size.
 The page draws at whatever width the viewport gives it, so the frame is a
 capture decision rather than part of the artifact. The committed PNG is 1400px
 wide at **device pixel ratio 1**, captured full-page with `?embed=1` (which is
-what drops the viewer's own chrome); it is 1400x5364 for the current drawing. A browser driver needs those three
+what drops the viewer's own chrome); it is 1400x5514 for the current drawing. A browser driver needs those three
 parameters; the ratio is the one that is easy to get wrong, because the default
 capture comes out at 2× and a 2800px file is four times the bytes for a drawing
 nobody reads at that size.
@@ -212,6 +220,10 @@ one enters the step it unlocks (`REVIEW_PHASE_GATES`): **G-PROTOCOL**
 and **G-SYNTHESIS** (`signoff --gate synthesis`) before the writing. The
 operator's settling of screening conflicts (`screen --final`) is drawn as a
 gate node too. An agent never passes any of them.
+
+Step 8 draws the block write the Pi flow draws: the `redactor`, `write
+--precheck`, `contract-auditor`, and the operator's stop when a block still
+fails after its one re-draft (`AUDIT_EXHAUSTED`).
 
 The labels are English only: the Pi flow embeds no translation table any more,
 so there is no Spanish variant of either drawing.
@@ -246,7 +258,7 @@ cp "$SCRATCH/papersmith-review-flow.html" docs/diagrams/papersmith-review-flow.h
 cp "$SCRATCH/papersmith-review-flow.html" skills/_core/command_center/static/papersmith-review-flow.html
 ```
 
-The drawing has 69 components, under the 80-obstacle limit of Archify's grid
+The drawing has 71 components, under the 80-obstacle limit of Archify's grid
 search, and keeps the Pi flow's five columns of 182px for the same readability
 cap. There is no PNG of it yet.
 

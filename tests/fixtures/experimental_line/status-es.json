@@ -1433,7 +1433,7 @@
    "id": "G4",
    "name": "Diagram & Raster Gate",
    "phase": "Fase 9",
-   "reviewer": "figure-auditor",
+   "reviewer": "figure-auditor + figure-visual-reviewer",
    "status": "PENDING"
   }
  ],

@@ -18,6 +18,16 @@ Each one has two halves that do different jobs:
 | `SKILL.md` | A prose contract: when to activate, what to ask, what never to do. It is not code; it is the instruction of conduct. | **The agent** reads it and behaves according to it. |
 | The engine (`scripts/`, `engine/`) | Deterministic code: same input, same output. No model, no network, no keys. | **The machine** runs it and returns a verdict the agent cannot negotiate. |
 
+Every harness loads every skill's frontmatter `description` into every
+session, so each description stays within 250 units (UTF-16, what JS `length` counts;
+`tests/test_skill_descriptions.py`) and names only the
+trigger and the verbs; what the skill covers is the **Scope** paragraph at the
+top of its body, read only when the skill runs. A large skill is a core
+`SKILL.md` plus verbatim slices under `references/`, each read when its
+`Section reference:` line says so, and every agent names only the slices it
+applies; `tests/test_skill_read_budget.py` keeps every `SKILL.md` and Markdown
+reference under the 50 KB single read of Pi and OpenCode.
+
 That division is the forge's central idea: **the agent decides, the engine
 verifies**. The agent proposes a change; the engine checks that the change broke
 nothing and refuses when it did. An agent can be wrong. A deterministic engine does
@@ -2434,7 +2444,7 @@ nothing was asserted without a run having checked it.
 | `sections/*.md` | The ten real contracts, versioned: JSON front matter + prose. Real input, not a fixture. |
 | `.claude/agents/insumos-observer.md` | Reads the paper's **declared sources** — `proposals/`, `experiments/`, the target repo's code and what its runs returned, and for an empirical study `protocol/` and `study/flow.json` — and reports, for each observable fact, whether it is satisfied and **with what evidence**. `Read`, `Glob`, `Grep`. **It never decides a value and never runs `declare`**: its report is what a person reads before running `declare`. The report is passed by file and `observe` validates it against the schema — an agent's own account is never trusted. |
 | `.claude/agents/style-sampler.md` | Resolves the equivalent block, **whole**, from every `guidance/` folder the record classifies as `style-reference`, and returns it **verbatim, never trimmed**. `Read`, `Glob`, `Grep`. What it returns is the only material against which a later overlap test can compare a styled draft: if it trimmed, the test would compare against something no one wrote. |
-| `.claude/agents/figure-auditor.md` | Audits TikZ diagrams against their section's prose and the declared manifest; runs `figure audit` and reports the structured verdict. |
+| `.claude/agents/figure-auditor.md` | Audits TikZ diagrams against their section's prose and the declared manifest; runs `figure audit`, then `figure-review probe` and, when the probe resolves a link, `figure-review measure`, and reports the measured verdict. Never judges by eye: `figure-visual-reviewer` owns that pass, and the orchestrator runs both on the same figure. |
 | `.claude/agents/paper-reviewer.md` | Reviews the compiled paper with the main-track review form and reports each rating with quoted evidence; a review paper (`paper_kind: review`) is judged with AMSTAR 2 and PRISMA 2020 instead; an empirical line is judged on the empirical-study rubric (protocol adherence, design validity, risk of bias per domain, reporting-checklist gaps); a hardware or lab-simulation paper is judged on the measurement-science rubric (design validity, calibration and traceability, uncertainty, reproducibility and open materials, agreement or validation, line-checklist gaps); a data-resource paper is judged on the data-descriptor rubric (documentation completeness, collection and consent, quality and technical validation, access/licence/persistent identifier, reuse potential, datasheets gaps); a qualitative-participatory paper is judged on the qualitative-study rubric (reflexivity, sampling and sufficiency, analytic rigour and audit trail, fit between quotes and claims, transferability, plus panel, threshold, rounds and dissent for consensus and foresight, or context, what was done, what it taught and honest limits for an experience report). |
 | `.claude/agents/redactor.md` | Drafts one contract block's LaTeX from exactly five inputs (the contract's prose, the evidence set, the mode, the style set, the bound source sections) and hands back a binding map naming every sentence's source. `Read`, `Glob`, `Grep`; `write` judges what it returns, it never calls it. |
 | `.claude/agents/contract-auditor.md` | Reads a contract's `## Disqualifiers` verbatim and judges a drafted block against each one: fires, clear or undecidable, with a quoted span for every `fires`. `Read`, `Glob`, `Grep`. |
@@ -2450,9 +2460,11 @@ nothing was asserted without a run having checked it.
   unused, reserved for `latexmk`. `write` cannot run unattended by construction: the
   orchestrating agent assembles the redactor's inputs, delegates, writes the
   JSON to a file, and only then runs `write --draft <path> --audit <path>`.
-- **A single re-draft, counted on disk.** `AUDIT_EXHAUSTED` refuses a third attempt
-  under the same contract/evidence/mode — the count lives in a file ledger, not in
-  the memory of a process that might restart.
+- **A single re-draft, counted on disk.** The one re-draft is shared by every judge;
+  when it still fails, `write` records the terminal `escalated` state and refuses
+  `AUDIT_EXHAUSTED`, and so does every later `write` or `--precheck` under the same
+  contract/evidence/mode, until the operator decides — the count lives in a file
+  ledger, not in the memory of a process that might restart.
 - **The style test and its tripwire are separated by signature on purpose**
   (`paper_leak.py`, Decision D6): adjusting the eight-token tripwire can never move
   the three-draft test. An all-`noEquivalent` style channel reports `unmeasured`,
@@ -2470,18 +2482,9 @@ nothing was asserted without a run having checked it.
 
 **Known limitations.**
 
-*`SKILL.md` states a count that is no longer true about its own shipped data.*
-`SKILL.md:453-454` says today: *"A header declaring neither is
-schema-valid — none of the ten shipped contracts carry `mode` yet"*. Measured
-directly: 10 of 10 `sections/*.md` already carry `mode` in the exact form the same
-document describes two paragraphs earlier (`rg -n '"mode"' sections/*.md`
-returns ten matches). The drift comes from two commits (`d99ee93`, `9986e11`) that
-took coverage to 10/10 before a later commit explicitly focused on "stale
-`SKILL.md` content" (`eab6496`) touched that same file without correcting this
-sentence.
-**How it is fixed:** correct the sentence to "the 10 shipped contracts already
-carry `mode`" and, if it is not to drift again, have a test read the real count
-from `sections/*.md` rather than have `SKILL.md` repeat it by hand.
+*Resolved: the `mode` count.* The skill once said none of the ten shipped
+contracts carried `mode` while all ten did (commits `d99ee93`, `9986e11`);
+`skills/paper-writing/references/write.md` now says ten of the ten.
 
 *The build accumulates symbols with no production caller, and the count of how
 many there are is no longer reliable even by citing the commit history itself.*
@@ -2515,10 +2518,12 @@ flowchart TD
     E -- No --> I["order: derives the writing order from the graph"]
     I --> J["Shuttle procedure --\nthe CLI never invokes an agent"]
     J --> K["redactor assembles the LaTeX + binding map"]
-    K --> L["contract-auditor reconciles against ## Disqualifiers"]
-    L --> M["write --draft --audit: reconciles"]
+    K --> K2["write --precheck: every deterministic check,\nno attempt spent, no judge yet"]
+    K2 -- refusal --> K
+    K2 -- precheck-passed --> L["contract-auditor and section-grounding-auditor\njudge the same draft in parallel"]
+    L --> M["write --draft --audit --grounding: reconciles"]
     M -- audit-fired, 1st attempt --> K
-    M -- AUDIT_EXHAUSTED, 3rd attempt --> N["Refuse: not substituted"]
+    M -- "re-draft fails too: escalated,\nAUDIT_EXHAUSTED" --> N["Stop: the operator decides"]
     M -- written --> O{"Does the block have a figure?"}
     O -- Yes --> P["diagram-author: TikZ + render (latexmk)"]
     P --> Q["place: figure already measured"]
@@ -3561,8 +3566,11 @@ answering with the right text. The full contract is
 
 **When.** Before every skill above acts on its text: each projected slash
 command (`.claude/commands`, `.opencode/commands`, `.pi/prompts`) and the
-Antigravity rules (`.agents/AGENTS.md`) tell the agent to apply the gate to
-`$ARGUMENTS` first. It can also be called on its own,
+Antigravity rules (`.agents/AGENTS.md`) tell the agent to score `$ARGUMENTS`
+with `prompt_gate check --skill <name>` first; on a pass the skill runs with the
+text unchanged, and only on a failure (or when the check cannot run) does the
+agent read `skills/prompt-gate/SKILL.md` and continue from its first step. It
+can also be called on its own,
 `/prompt-gate /<skill> <prompt>`, to debug a prompt before sending it.
 
 **Measure, then judge.** `python -m skills._core.command_center.prompt_gate check

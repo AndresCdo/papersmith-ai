@@ -2325,7 +2325,7 @@ def create_app(root: Path | str, *, debounce_ms: int = 300,
                 "name": "Diagram & Raster Gate",
                 "status": "PASS" if fase9_status == "PASS" else ("ACTIVE" if fase9_status == "ACTIVE" else "PENDING"),
                 "criteria": "Compilation check of TikZ diagrams, methodological schemes and vector figures.",
-                "reviewer": "figure-auditor",
+                "reviewer": "figure-auditor + figure-visual-reviewer",
                 "phase": "Fase 9"
             }
         ]
