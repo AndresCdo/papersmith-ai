@@ -48,8 +48,9 @@ from .kaggle_mcp import detect_environment
 
 CLI_NAME = "colab"
 PINNED_VERSION = "0.8.0"
-#: The install line ``skills/remote-execution/SKILL.md`` documents; the two are
-#: the same pin and must change together.
+#: The install line ``skills/remote-execution/references/environment.md`` (read
+#: from ``skills/remote-execution/SKILL.md``) documents; the two are the same
+#: pin and must change together.
 INSTALL_COMMAND = (f'uv tool install --force --python 3.14 "google-colab-cli=={PINNED_VERSION}" '
                    '--with "jupyter-kernel-client<1"')
 #: The login ritual: any command that reaches the Colab API makes the CLI run

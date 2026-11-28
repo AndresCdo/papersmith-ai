@@ -13,6 +13,7 @@ written, and nothing is moved between them.
 Run with: python -m pytest -q tests/test_session_chains.py
 """
 from __future__ import annotations
+from skill_text import skill_text  # noqa: E402  (tests/ is on pytest's path)
 
 import contextlib
 import hashlib
@@ -388,8 +389,7 @@ def _shipped_changelog_section(changelog: str) -> str:
 
 class CarryLayoutDocTests(unittest.TestCase):
     def test_the_skill_states_the_resolution_rule(self) -> None:
-        skill = (REPOSITORY_ROOT / "skills/remote-execution/SKILL.md").read_text(
-            encoding="utf-8")
+        skill = skill_text(REPOSITORY_ROOT / "skills/remote-execution/SKILL.md")
         self.assertIn("clone/<product>/<path>", skill)
         self.assertIn("into the working directory", skill)
         changelog = (REPOSITORY_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
@@ -658,8 +658,7 @@ class DeadlineRehearsalTriggerTests(DeadlineRehearsalCase):
 
 class DeadlineRehearsalDocTests(unittest.TestCase):
     def test_the_skill_documents_the_deadline_rehearsal(self) -> None:
-        skill = (REPOSITORY_ROOT / "skills/remote-execution/SKILL.md").read_text(
-            encoding="utf-8")
+        skill = skill_text(REPOSITORY_ROOT / "skills/remote-execution/SKILL.md")
         for needle in ("`deadline-rehearsal`", "--deadline-block", "[--unit <id>]...",
                        "warns when the deadline rehearsal was skipped", "carry: no-share",
                        "a target must write `partial.json` whatever that variable says"):
@@ -676,8 +675,7 @@ class UploadedCarryDocTests(unittest.TestCase):
     with what verifies it."""
 
     def test_the_skill_documents_the_uploaded_carry_and_the_reclaim_rule(self) -> None:
-        skill = (REPOSITORY_ROOT / "skills/remote-execution/SKILL.md").read_text(
-            encoding="utf-8")
+        skill = skill_text(REPOSITORY_ROOT / "skills/remote-execution/SKILL.md")
         for needle in ("carry: uploaded", "`CARRY_UPLOAD`", "<session>.carry/<k>/",
                        "test_colab_fetch_stops_session_only_after_terminal_status",
                        "Unverified:", "carry: unsupported"):
