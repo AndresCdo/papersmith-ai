@@ -7,10 +7,15 @@ stretch: fidelity
 
 # Implementation — the replication stretch
 
-Skill: `.claude/skills/proposal-implementation/SKILL.md`. Load it and follow it.
-Every rule about isolation, layout and verification is there and none is
-repeated here. This file adds only what replicating a method from its paper
-needs on top of it.
+Skill: `.claude/skills/proposal-implementation/SKILL.md`. Read its core, then
+only the slices below; never load the whole skill. Every rule about isolation,
+layout and verification is in the core and those slices, and none is repeated
+here. This file adds only what replicating a method from its paper needs on
+top of it.
+
+Section reference: `.claude/skills/proposal-implementation/references/hard-rules.md`. Read it before writing or verifying any code: every hard rule of this skill, isolation included.
+Section reference: `.claude/skills/proposal-implementation/references/layout.md`. Read it before adopting or writing code into the target: the layout it must land in.
+Section reference: `.claude/skills/proposal-implementation/references/refusals.md`. Read it when a command refuses, to learn how that refusal is cleared.
 
 Its per-state sections live beside it: each `Stage reference:` line in
 `SKILL.md` names the file, `references/next-step-<nextStep>.md`, that holds

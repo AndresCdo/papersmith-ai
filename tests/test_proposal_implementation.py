@@ -289,6 +289,24 @@ def returned_keys(source: Path, function: str) -> list[str]:
 from skill_text import (  # noqa: E402  (path set above)
     STAGE_REFERENCE_RE, skill_text, stage_references)
 
+#: `references/usage.md` was one file. It is now that file plus the
+#: `usage-*.md` slices the core lists under References, in reading order.
+USAGE_SLICE_RE = re.compile(r"^- `references/(usage(?:-[a-z0-9-]+)?\.md)` — ", re.MULTILINE)
+
+
+def usage_slices() -> list[Path]:
+    """Every worked-invocation slice, in the order the core lists them."""
+    names = USAGE_SLICE_RE.findall(SKILL_MD.read_text(encoding="utf-8"))
+    return [SKILL_ROOT / "references" / name for name in names]
+
+
+def worked_invocations() -> str:
+    """The worked invocations as the one `usage.md` they were before the
+    split: every slice, in the core's order, joined on the blank line each
+    cut fell on, so a pin reads the same bytes it read before."""
+    return "\n\n".join(path.read_text(encoding="utf-8").rstrip("\n")
+                       for path in usage_slices()) + "\n"
+
 
 def declared_assets(cell):
     """The kit assets a `Written from` cell names.
@@ -9382,11 +9400,44 @@ FORGE_FLOOR_SURFACE_ADMISSIONS: dict[str, dict[str, str]] = {
         "kaggle": "the doctrine that designates the single adapter allowed to "
                   "name a service has to name the service it designates, or "
                   "the designation says nothing",
+    },
+    "remote-execution/references/environment.md": {
+        "kaggle": "the moved environment section of that doctrine: it names the "
+                  "service's own CLI distribution and the adapter that drives "
+                  "it, or the environment it pins says nothing",
         "t4": "the same doctrine, naming the accelerator that adapter can "
               "request, for the same reason",
+    },
+    "remote-execution/references/kaggle-adapter.md": {
+        "kaggle": "the moved section that designates the single adapter "
+                  "allowed to name a service: it names the service it "
+                  "designates, or the designation says nothing",
+        "t4": "the same doctrine, naming the accelerator that adapter can "
+              "request, for the same reason",
+    },
+    "remote-execution/references/jobfolder.md": {
+        "kaggle": "the moved job-folder section names the adapter whose "
+                  "registry it shares, by that adapter's file name",
         "transfer": "git's own word for what a fetch moves over the network, "
                     "in the paragraph about a probe whose budget a real "
                     "transfer exceeded; ordinary English, named by no target",
+    },
+    "remote-execution/references/job-inputs.md": {
+        "kaggle": "the moved job-inputs section says what the one designated "
+                  "adapter does with a declared dataset, so it names that "
+                  "adapter and its service",
+    },
+    "remote-execution/references/runner-assets.md": {
+        "kaggle": "the moved runner-assets section names the one designated "
+                  "adapter by its file name, where the runner hands it the run",
+    },
+    "remote-execution/references/scope-front-door.md": {
+        "kaggle": "the moved scope section names the one concrete adapter "
+                  "and that service's concurrent-slot cap and kernel naming",
+    },
+    "remote-execution/references/sessions.md": {
+        "kaggle": "the moved sessions section states how the one designated "
+                  "adapter's service answers each session operation",
     },
     "remote-execution/assets/colab/executor.py": {
         "ceiling": "ordinary English for the execution bound this file sets "
@@ -11124,13 +11175,13 @@ class ScaffoldInstructionsAgreementTests(unittest.TestCase):
         source; a token the doc lists and no template carries is an
         instruction to substitute nothing."""
         documented = set(self.TOKEN_RE.findall(
-            self.USAGE.read_text(encoding="utf-8")))
+            worked_invocations()))
         self.assertEqual(documented, self.kit_tokens())
 
     def test_the_worked_scaffold_file_example_is_the_whole_list(self):
         """The example is what a reader copies. Showing four of thirteen teaches
         a scaffold that `verify` reports incomplete."""
-        text = self.USAGE.read_text(encoding="utf-8")
+        text = worked_invocations()
         blocks = re.findall(r"```json\n(.*?)```", text, re.DOTALL)
         worked = [json.loads(block) for block in blocks
                   if '"scaffoldFiles"' in block]
@@ -11141,7 +11192,7 @@ class ScaffoldInstructionsAgreementTests(unittest.TestCase):
     def test_the_template_root_is_the_one_the_templates_live_in(self):
         """`../assets/` resolves to the forge root's own `assets/`, which does
         not exist. Every template lives under the skill's `assets/kit/`."""
-        lines = self.USAGE.read_text(encoding="utf-8").splitlines()
+        lines = worked_invocations().splitlines()
         self.assertEqual([line for line in lines if "../assets/" in line], [])
         self.assertTrue([line for line in lines if "assets/kit/" in line],
                         "the usage reference names no template root at all")
@@ -11527,7 +11578,7 @@ class DerivedScaffoldCountSweepTests(unittest.TestCase):
     hand-written numeral replaced them.
     """
 
-    DOCTRINE_FILES = (SKILL_MD, USAGE_MD, FORGE / "README.md",
+    DOCTRINE_FILES = (SKILL_MD, *usage_slices(), FORGE / "README.md",
                       FORGE / "docs" / "skills.md", FORGE / "docs" / "cli.md", ENGINE)
 
     #: The exact number-words design §1.3 measured as stale scaffold/gap/
@@ -12506,7 +12557,7 @@ class SubstitutionStageTests(unittest.TestCase):
     TOKEN_RE = TOKEN_RE  # the module-level pattern; call sites are unchanged
 
     def staged_tokens(self):
-        tables = markdown_table_rows(USAGE_MD.read_text(encoding="utf-8"),
+        tables = markdown_table_rows(worked_invocations(),
                                      "| Token | Substituted with | Answered at |")
         self.assertEqual(len(tables), 1,
                          "the usage reference's token registry declares no stage")
@@ -12515,7 +12566,7 @@ class SubstitutionStageTests(unittest.TestCase):
     def test_every_documented_token_declares_the_stage_that_answers_it(self):
         """Reachable red: the registry was two columns, so nothing said when."""
         staged = self.staged_tokens()
-        documented = set(self.TOKEN_RE.findall(USAGE_MD.read_text(encoding="utf-8")))
+        documented = set(self.TOKEN_RE.findall(worked_invocations()))
         self.assertEqual(set(staged), documented)
         self.assertEqual(sorted(set(staged.values())), sorted(self.STAGES))
 
@@ -15812,7 +15863,7 @@ class MaterializeDegradedGuaranteeTests(unittest.TestCase):
     MARKER_B = "the record names who"
 
     def test_usage_md_states_the_degraded_guarantee(self):
-        text = USAGE_MD.read_text(encoding="utf-8")
+        text = worked_invocations()
         self.assertIn("UNRECORDED_SCAFFOLD", text)
         self.assertIn(self.MARKER_B, text)
 
@@ -17607,7 +17658,7 @@ class VerifyStatusRosterTests(unittest.TestCase):
         """The contract says what is reported; `usage.md` is where somebody
         goes to find out what to do about it. Two statuses reached the JSON
         without reaching either."""
-        usage = USAGE_MD.read_text(encoding="utf-8")
+        usage = worked_invocations()
         section = usage[usage.index("## Reading `verify`"):]
         section = section[:section.index("\n## ", 1)]
         for status in ("coupling", "lfs", "position"):
@@ -17618,7 +17669,7 @@ class VerifyStatusRosterTests(unittest.TestCase):
         same doctrine as `test_the_usage_reference_tells_a_reader_how_to_
         read_them` above -- a status that reached the JSON is worth nothing
         to a reader who is never told it exists."""
-        usage = USAGE_MD.read_text(encoding="utf-8")
+        usage = worked_invocations()
         section = usage[usage.index("## Reading `verify`"):]
         section = section[:section.index("\n## ", 1)]
         self.assertIn("`toDiscuss`", section)
@@ -17627,7 +17678,7 @@ class VerifyStatusRosterTests(unittest.TestCase):
         """Gap 1: the new top-level `undeclaredOptional` key, same doctrine
         as the `toDiscuss` test above -- a status that reached the JSON is
         worth nothing to a reader never told it exists."""
-        usage = USAGE_MD.read_text(encoding="utf-8")
+        usage = worked_invocations()
         section = usage[usage.index("## Reading `verify`"):]
         section = section[:section.index("\n## ", 1)]
         self.assertIn("`undeclaredOptional`", section)
@@ -17787,7 +17838,7 @@ class ProbeReportedFactsRosterTests(unittest.TestCase):
                       "with no passing rehearsal on file")
 
     def test_the_usage_reference_tells_a_reader_what_to_do_about_them(self):
-        usage = USAGE_MD.read_text(encoding="utf-8")
+        usage = worked_invocations()
         section = usage[usage.index("## Reading `probe`"):]
         section = section[:section.index("\n## ", 1)]
         for fact in ("smokeReady", "staleness"):
@@ -18077,7 +18128,7 @@ class ProbeReportedFactsRosterTests(unittest.TestCase):
         """Same doctrine as `VerifyStatusRosterTests.test_toDiscuss_is_
         documented_in_reading_verify` -- a key that reached the JSON is
         worth nothing to a reader never told it exists."""
-        usage = USAGE_MD.read_text(encoding="utf-8")
+        usage = worked_invocations()
         section = usage[usage.index("## Reading `probe`"):]
         section = section[:section.index("\n## ", 1)]
         self.assertIn("`toDiscuss`", section)
@@ -18508,7 +18559,7 @@ class JobNotebookPilotJoinTests(unittest.TestCase):
                       "campaign")
 
     def test_the_usage_reference_tells_a_reader_what_to_do_about_it(self):
-        usage = USAGE_MD.read_text(encoding="utf-8")
+        usage = worked_invocations()
         section = usage[usage.index("## Reading `probe`"):]
         section = section[:section.index("\n## ", 1)]
         self.assertIn("`notebookPilot`", section)
@@ -18856,7 +18907,7 @@ class ReportedStateExitTests(unittest.TestCase):
                       "stage that fills it")
 
     def test_the_usage_reference_tells_a_reader_what_the_exits_are(self):
-        usage = USAGE_MD.read_text(encoding="utf-8")
+        usage = worked_invocations()
         section = usage[usage.index("## Reading `probe`"):]
         section = section[:section.index("\n## ", 1)]
         for key in ("`remoteExecution.resolve`", "`structure.resolve`"):
@@ -18928,7 +18979,7 @@ class WorkedInvocationRosterTests(unittest.TestCase):
 
     def worked_invocations(self):
         return sorted(set(self.INVOCATION_RE.findall(
-            USAGE_MD.read_text(encoding="utf-8"))))
+            worked_invocations())))
 
     def dispatched_commands(self):
         return dict_literal_keys(ENGINE, "COMMANDS")
@@ -18948,7 +18999,7 @@ class WorkedInvocationRosterTests(unittest.TestCase):
 
     def worked_block(self, command):
         """The fenced invocation for one command, as argv."""
-        usage = USAGE_MD.read_text(encoding="utf-8")
+        usage = worked_invocations()
         block = usage[usage.index(f"implementation_cli.py {command}"):]
         block = block[:block.index("```")]
         argv = [command]
@@ -18991,7 +19042,7 @@ class WorkedInvocationRosterTests(unittest.TestCase):
         """An invocation with no output beside it teaches a reader to run the
         command and nothing about how to read what comes back. `nextStep` is
         the answer, so it belongs where the invocation is."""
-        usage = USAGE_MD.read_text(encoding="utf-8")
+        usage = worked_invocations()
         section = usage[usage.index("## Probe — what stands between this"):]
         section = section[:section.index("\n## ", 1)]
         self.assertIn("implementation_cli.py probe", section)
@@ -19235,7 +19286,7 @@ class RemoteExecutionCommandRosterTests(unittest.TestCase):
         remove. So what `usage.md` shows has to stay a proper subset of what
         the parser declares, measured rather than promised.
         """
-        usage = USAGE_MD.read_text(encoding="utf-8")
+        usage = worked_invocations()
         section = usage[usage.index("## The remote-execution seam"):]
         section = section[:section.index("\n## ", 1)]
         self.assertIn("remote-execution", section,
@@ -19561,7 +19612,7 @@ class ShardRefusalCrossJoinTests(unittest.TestCase):
         self.assertIn("never averages, pools or merges", section)
 
     def test_the_usage_reference_works_the_shard_invocation(self):
-        usage = USAGE_MD.read_text(encoding="utf-8")
+        usage = worked_invocations()
         section = usage[usage.index("### `--shards` — the refusal"):]
         section = section[:section.index("\n### ", 1)]
         self.assertIn("--shards", section)
@@ -27324,7 +27375,7 @@ class SettleRemoveReverseUsageDocumentedTests(unittest.TestCase):
     """
 
     def usage_text(self):
-        return USAGE_MD.read_text(encoding="utf-8")
+        return worked_invocations()
 
     def section(self, heading):
         text = self.usage_text()
@@ -32560,7 +32611,7 @@ class UndeclaredOptionalDeclarationTests(unittest.TestCase):
         proof-read, so adding a key here goes red until both documents name
         it."""
         skill = skill_text(SKILL_MD)
-        usage = USAGE_MD.read_text(encoding="utf-8")
+        usage = worked_invocations()
         for section, roster in (("search", impl.SEARCH_OPTIONAL),
                                 ("distribution", impl.DISTRIBUTION_OPTIONAL)):
             for field in roster:
@@ -32904,7 +32955,7 @@ class UndeclaredBlockingDeclarationTests(unittest.TestCase):
         documentation doctrine, one key over."""
         self.assertIn("`undeclaredBlocking`",
                       skill_text(SKILL_MD))
-        usage = USAGE_MD.read_text(encoding="utf-8")
+        usage = worked_invocations()
         section = usage[usage.index("## Reading `verify`"):]
         section = section[:section.index("\n## ", 1)]
         self.assertIn("`undeclaredBlocking`", section)
@@ -33378,7 +33429,7 @@ class UnreachableLadderTests(unittest.TestCase):
         self.assertNotIn("unreachableLadder", returned_keys(ENGINE, "cmd_probe"))
 
     def test_the_usage_reference_tells_a_reader_how_to_read_it(self):
-        usage = USAGE_MD.read_text(encoding="utf-8")
+        usage = worked_invocations()
         section = usage[usage.index("## Reading `verify`"):]
         section = section[:section.index("\n## ", 1)]
         self.assertIn("`unreachableLadder`", section)
@@ -33574,7 +33625,7 @@ class UndeclaredLadderTests(unittest.TestCase):
         """Same doctrine as `undeclaredOptional`'s own documentation test: a
         status that reached the JSON is worth nothing to a reader never told
         it exists."""
-        usage = USAGE_MD.read_text(encoding="utf-8")
+        usage = worked_invocations()
         section = usage[usage.index("## Reading `verify`"):]
         section = section[:section.index("\n## ", 1)]
         self.assertIn("`undeclaredLadder`", section)
@@ -33585,7 +33636,7 @@ class UndeclaredLadderTests(unittest.TestCase):
         for the command roster, brought to the one sentence that tallies the
         reported-but-never-a-finding statuses. It read "Six more" while
         listing six, and this key is the seventh; nothing was reading it."""
-        usage = USAGE_MD.read_text(encoding="utf-8")
+        usage = worked_invocations()
         section = usage[usage.index("## Reading `verify`"):]
         section = section[:section.index("\n## ", 1)]
         tally = section.index("more are reported and none of them is a finding")
@@ -34083,7 +34134,7 @@ class UnbackedPositionSurfaceTests(unittest.TestCase):
         refusal nobody designed for -- both codes now that the two are
         told apart."""
         doctrine = skill_text(SKILL_MD)
-        usage_text = USAGE_MD.read_text(encoding="utf-8")
+        usage_text = worked_invocations()
         self.assertIn("POSITION_UNBACKED", doctrine)
         self.assertIn("POSITION_UNBACKED", usage_text)
         self.assertIn("POSITION_SHARDS_UNDECLARED", doctrine)
@@ -34352,7 +34403,7 @@ class UnbackedPositionExitPublicationTests(unittest.TestCase):
         """A published act a reader meets for the first time in a terminal is
         an act nobody designed for."""
         skill = skill_text(SKILL_MD)
-        usage = USAGE_MD.read_text(encoding="utf-8")
+        usage = worked_invocations()
         self.assertIn("`position.unbacked`", skill)
         self.assertIn("--sequence - --replace", skill)
         self.assertIn("`unbacked`", usage)
@@ -35475,7 +35526,7 @@ class GatingRefusalRosterTests(unittest.TestCase):
             "codes)", skill)
         self.assertIn(
             f"a *work state*** ({counts[impl.WORK_STATE]} codes)", skill)
-        usage = " ".join(USAGE_MD.read_text(encoding="utf-8").split())
+        usage = " ".join(worked_invocations().split())
         self.assertIn(
             f"{_english_count(counts[impl.INVOCATION_DEFECT])} codes, and "
             "nothing is published beside them", usage,
@@ -38530,7 +38581,7 @@ class UndeclaredStepNotebookReportTests(unittest.TestCase):
     def test_the_usage_reference_tells_a_reader_how_to_read_it(self):
         """A status that reached the JSON is worth nothing to a reader never
         told it exists -- `undeclaredOptional`'s own documentation doctrine."""
-        usage = USAGE_MD.read_text(encoding="utf-8")
+        usage = worked_invocations()
         section = usage[usage.index("## Reading `verify`"):]
         section = section[:section.index("\n## ", 1)]
         self.assertIn("`undeclaredStepNotebooks`", section)
@@ -38573,7 +38624,7 @@ class UndeclaredStepNotebookReportTests(unittest.TestCase):
         they meet as a surprise. Every surface that carries the consequence
         carries the limit beside it.
         """
-        usage = USAGE_MD.read_text(encoding="utf-8")
+        usage = worked_invocations()
         section = usage[usage.index("## Reading `verify`"):]
         section = section[:section.index("\n## ", 1)]
         for surface, body in (("consequence",

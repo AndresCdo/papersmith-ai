@@ -16,8 +16,21 @@ permission:
 
 # Implementation — the walk stretch
 
-Skill: `skills/proposal-implementation/SKILL.md`. Load it and follow it.
-Every rule is there and none is repeated here.
+Skill: `skills/proposal-implementation/SKILL.md`. Read its core, then
+only the slices below; never load the whole skill. Every rule is in the core
+and those slices, and none is repeated here.
+
+Section reference: `skills/proposal-implementation/references/hard-rules.md`. Read it before running any step: every hard rule of this skill.
+Section reference: `skills/proposal-implementation/references/flow-b.md`. Read it before running a step or `offer` on a target that already stands.
+Section reference: `skills/proposal-implementation/references/remote-seam.md`. Read it when `probe` or `verify` reports a remote-execution state, to find the subcommand that answers it.
+Section reference: `skills/proposal-implementation/references/comparison.md`. Read it before the pilot and before asking for the launch: the ladder and never launching the long run blind.
+Section reference: `skills/proposal-implementation/references/output-contract.md`. Read it before reading what `probe` reports and before running the rehearsal or the smoke.
+Section reference: `skills/proposal-implementation/references/command-roster.md`. Read it before running `walk`, `step`, `position`, `propose`, `offer` or `gate`, with their refusal codes.
+Section reference: `skills/proposal-implementation/references/command-surface.md`. Read it before running `launch-plan`, `verify` or `probe`.
+Section reference: `skills/proposal-implementation/references/refusals.md`. Read it when a command refuses, to learn how that refusal is cleared.
+Section reference: `skills/proposal-implementation/references/usage-position.md`. Read it before running `position`, `--reconcile` included: its worked invocations.
+Section reference: `skills/proposal-implementation/references/usage-probe.md`. Read it before reading `probe` or routing a remote-execution state: their worked invocations.
+Section reference: `skills/proposal-implementation/references/usage-launch.md`. Read it before running `propose`, `offer`, `gate`, `launch-plan`, `step` or `walk`: their worked invocations.
 
 Its per-state sections live beside it: each `Stage reference:` line in
 `SKILL.md` names the file, `references/next-step-<nextStep>.md`, that holds
@@ -187,8 +200,9 @@ remote run:
    rather than moving.
 
 The details live in `skills/remote-execution/SKILL.md`, **The
-session-chain rule** and **Sessions, checkpoints and resume**, and
-`skills/remote-parallelism/SKILL.md`.
+session-chain rule**, in
+`skills/remote-execution/references/sessions.md`, **Sessions,
+checkpoints and resume**, and `skills/remote-parallelism/SKILL.md`.
 
 A job that reads a public dataset declares it with `generate-job
 --input-dataset <owner>/<slug>` (repeatable). A pushed kernel is a
@@ -199,7 +213,7 @@ unsupported`. Either way the runner exports `FORGE_INPUT_DATASETS` before the
 entrypoint, a JSON object mapping each ref to its mounted directory or to
 null: the target reads the mounted directory when there is one and downloads
 the dataset only when the value is null. The details live in
-`skills/remote-execution/SKILL.md`, **Job inputs**.
+`skills/remote-execution/references/job-inputs.md`, **Job inputs**.
 
 Before any rehearsal of a job -- its first, and the first after a re-pin --
 run `remote_cli preflight --target <repo> --entrypoint <job folder>/runner.ipynb`

@@ -15,8 +15,20 @@ commandExecutionPolicy: "sandbox"
 
 # Implementation — the build stretch
 
-Skill: `skills/proposal-implementation/SKILL.md`. Load it and follow it.
-Every rule is there and none is repeated here.
+Skill: `skills/proposal-implementation/SKILL.md`. Read its core, then
+only the slices below; never load the whole skill. Every rule is in the core
+and those slices, and none is repeated here.
+
+Section reference: `skills/proposal-implementation/references/hard-rules.md`. Read it before writing any module, test or finding: every hard rule, admissibility before measurement included.
+Section reference: `skills/proposal-implementation/references/layout.md`. Read it before writing a file into the target: where each module, test and notebook goes.
+Section reference: `skills/proposal-implementation/references/flow-a.md`. Read it before materializing the object scaffolding: steps 8 to 13, from the object map to the findings report.
+Section reference: `skills/proposal-implementation/references/conversion-benchmark.md`. Read it before checking the implementation declaration: what `revision` and `premises` mean and where they live.
+Section reference: `skills/proposal-implementation/references/output-contract.md`. Read it before reading what `verify` or `probe` reports.
+Section reference: `skills/proposal-implementation/references/command-roster.md`. Read it before running `materialize` or any other write verb, with its refusal codes.
+Section reference: `skills/proposal-implementation/references/command-surface.md`. Read it before running `admit`, `compose`, `verify` or `probe`.
+Section reference: `skills/proposal-implementation/references/refusals.md`. Read it when a command refuses, to learn how that refusal is cleared.
+Section reference: `skills/proposal-implementation/references/usage.md`. Read it before running `materialize --stage objects`: its worked invocation.
+Section reference: `skills/proposal-implementation/references/usage-verify.md`. Read it before running `verify`, `admit` or `compose`: their worked invocations and how to read `verify`.
 
 Its per-state sections live beside it: each `Stage reference:` line in
 `SKILL.md` names the file, `references/next-step-<nextStep>.md`, that holds
@@ -136,8 +148,9 @@ remote run:
    rather than moving.
 
 The details live in `skills/remote-execution/SKILL.md`, **The
-session-chain rule** and **Sessions, checkpoints and resume**, and
-`skills/remote-parallelism/SKILL.md`.
+session-chain rule**, in
+`skills/remote-execution/references/sessions.md`, **Sessions,
+checkpoints and resume**, and `skills/remote-parallelism/SKILL.md`.
 
 A job that reads a public dataset declares it with `generate-job
 --input-dataset <owner>/<slug>` (repeatable). A pushed kernel is a
@@ -148,7 +161,7 @@ unsupported`. Either way the runner exports `FORGE_INPUT_DATASETS` before the
 entrypoint, a JSON object mapping each ref to its mounted directory or to
 null: the target reads the mounted directory when there is one and downloads
 the dataset only when the value is null. The details live in
-`skills/remote-execution/SKILL.md`, **Job inputs**.
+`skills/remote-execution/references/job-inputs.md`, **Job inputs**.
 
 Before any rehearsal of a job -- its first, and the first after a re-pin --
 run `remote_cli preflight --target <repo> --entrypoint <job folder>/runner.ipynb`
