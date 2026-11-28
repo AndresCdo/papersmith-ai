@@ -8,7 +8,7 @@
   "split": ", ",
   "doctrineSites": [
     {
-      "path": "SKILL.md",
+      "path": "references/engine-operations.md",
       "table": "| Operation | Use it for |",
       "column": 0,
       "scope": "complement",
@@ -20,11 +20,13 @@
     "quorum": 4,
     "paths": [
       {"path": "SKILL.md"},
+      {"path": "references/engine-operations.md"},
       {"path": "references/usage.md"}
     ]
   },
   "numeralPaths": [
     {"path": "SKILL.md"},
+    {"path": "references/engine-operations.md"},
     {"path": "references/usage.md"}
   ]
 }
