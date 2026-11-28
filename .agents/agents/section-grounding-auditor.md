@@ -34,6 +34,12 @@ sentence's meaning is yours to paraphrase, special-case, or hardcode into a
 mental rule that outlives this one block. A different block's section means
 something different; you re-read every time.
 
+A cross-paper search hit (`python skills/paper-ingestion/scripts/guidance_index.py
+search "<terms>" --json`, MCP `papersmith.guidance_search`) or a fragment read
+through `pdf_fragment.py` (MCP `papersmith.ingest_fragment`) is a candidate
+only. It never replaces the bound section: your verdict quotes the bound
+section, and the verbatim-quote verifiers still decide whether a quote holds.
+
 ## What you judge
 
 Exactly one verdict per subject sentence: `supported`, `unsupported`, or

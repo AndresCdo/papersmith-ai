@@ -220,6 +220,7 @@ and auto-approve sensibly.
 | `papersmith.workspace_audit` | `smith audit --check-drift`; reports drift, never repairs it | ✅ | — | — |
 | `papersmith.workspace_doctor` | `smith doctor --json`: framework, packages, tools, skills, agents and phases, each `ok`/`absent`/`warn`/`fail` | ✅ | — | — |
 | `papersmith.ingest_fragment` | `pdf_fragment.py`: one page, heading section, display equation (LaTeX), search hits or the outline of an ingested paper, never the whole document | ✅ | — | — |
+| `papersmith.guidance_search` | `guidance_index.py search --no-write`: BM25-ranked sections across every ingested paper, each with its folder, heading path, byte range, page and snippet; a stale index is rebuilt in memory, never written | ✅ | — | — |
 | `papersmith.target_list` | configured compute targets | ✅ | — | — |
 | `papersmith.target_check` | target connectivity — runs `ssh` for a remote-ssh target | ✅ | — | ✅ |
 | `papersmith.paper_status` | the paper's block table | ✅ | — | — |

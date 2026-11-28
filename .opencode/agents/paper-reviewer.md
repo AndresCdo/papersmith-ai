@@ -119,6 +119,11 @@ the form is out of this mode's stretch.
 4. The related work the workspace already gathered: `sota-pool/candidates.json`
    (abstracts) and the ingested references under `guidance/`. These are the
    evidence for originality and pertinence; a web search only adds to them.
+   To find which ingested paper treats a claim, search them all at once:
+   `python skills/paper-ingestion/scripts/guidance_index.py search "<terms>" --json`
+   (MCP `papersmith.guidance_search`), then read the matched section with
+   `pdf_fragment.py` (MCP `papersmith.ingest_fragment`). A hit is a candidate
+   only: the verbatim-quote verifiers still decide whether a quote holds.
 
 ## The review form
 

@@ -13,6 +13,19 @@ number is `0`, breaking changes can still arrive without a major bump.
 
 ## Unreleased
 
+- **smith says when a newer release is out.** `smith status`, `smith doctor` and `smith ui` check
+  PyPI at most once a day (2 s timeout, cached in `$XDG_CACHE_HOME/papersmith/latest.json`), name
+  the upgrade command for how smith was installed (pipx, uv tool, pip, git URL or clone) plus
+  `smith upgrade` for each workspace, and stay silent offline. `smith status --json` gains an
+  optional `update` field, `smith doctor` a `latest release` row and the dashboard a topbar badge.
+  `PAPERSMITH_NO_UPDATE_CHECK=1` turns it off; it is also off when `CI` is set.
+- **Search every ingested paper at once.** `python skills/paper-ingestion/scripts/guidance_index.py
+  search "<terms>"` ranks sections of all papers under `guidance/` by BM25 (SQLite FTS5, with an
+  any-word and a substring fallback) and returns each hit's paper folder, heading path, byte range,
+  page and snippet; the index is `.papersmith/guidance.fts.sqlite`, rebuilt incrementally and
+  ignored by git. The read-only MCP tool `papersmith.guidance_search` runs the same search without
+  writing the index. `paper-reviewer`, `paper-replicator` and `section-grounding-auditor` use it
+  to find candidate passages; the verbatim-quote verifiers still decide whether a quote holds.
 - **Every skill file fits one read.** proposal-implementation (267 KB plus a 177 KB usage
   guide), remote-execution (186 KB), skill-audit, both deliberation skills and
   experimental-implementation are now cores under 50 KB with verbatim `references/` slices;

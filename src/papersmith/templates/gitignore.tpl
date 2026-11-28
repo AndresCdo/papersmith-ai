@@ -12,6 +12,7 @@ __pycache__/
 .env*
 .papersmith/runs_ledger.jsonl
 .papersmith/cache/
+.papersmith/guidance.fts.sqlite
 # The team registry names people and their accounts (no secrets, still personal data).
 .papersmith/team.json
 # The tutors' threads and the reader's hand-written pages: the reader's own.
