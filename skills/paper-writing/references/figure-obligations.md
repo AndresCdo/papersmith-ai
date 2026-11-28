@@ -70,19 +70,29 @@ figure summarizes (inputs as mathematical objects, representation, core stages,
 numbered contribution panels with their equations, losses and total objective,
 outputs, legend), its visual grammar and its size budget.
 
-**Auditing a diagram against its own prose delegates to the `figure-auditor` agent.**
+**Auditing a diagram against its own prose delegates to the `figure-auditor` agent, and the by-eye half to the `figure-visual-reviewer` pass.**
 It runs `figure audit` and reports that JSON as the authoritative
-semantic verdict, and measures whether the visual half (overlaps, legibility,
-out-of-bounds text) is answerable by running `figure-review probe` and
-quoting its exit — bounding those dimensions to the `figure-review` skill's
-checklist when the probe resolves a rasterizer link, and reporting them
-`unmeasured` quoting the probe's own refusal code when it does not — and
-checks typographic parity between the figure's preamble and the paper's own
-font setup. It never repairs the figure and never reports a visual verdict it
-did not measure.
+semantic verdict, and measures the visual dimensions a script reads from the
+PDF and its raster (printed text size, background, margins, in-figure title,
+ink off the canvas, colliding ink) by running `figure-review probe` and
+quoting its exit — running that skill's `measure` when the probe resolves a
+rasterizer link, and reporting those dimensions `unmeasured` quoting the
+probe's own refusal code when it does not — and checks typographic parity
+between the figure's preamble and the paper's own font setup. It never
+repairs the figure, never judges it by eye, and never reports a visual verdict
+it did not measure. Wherever `figure-auditor` audits a figure, the
+orchestrator also runs the `figure-visual-reviewer` pass on that figure:
+what a reader sees (clarity, overlaps and crowding, arrow legibility, text
+running out of bounds, legend problems) is that agent's alone to judge. It
+runs under its own gate below; when it already returned a verdict on the
+same `paper/Figures/<id>.pdf` bytes (the `diagram-author` loop ran it and the
+figure was not rendered again since), relay that verdict beside the audit
+instead of spending a second call. When its gate does not hold, say so beside
+the audit: the by-eye checks are owed, never passed.
 
 **Judging a rendered diagram by eye delegates to the `figure-visual-reviewer` agent.**
-After `render` reports `success` (its audit reads `pass`), one read-only
+After `render` reports `success` (its audit reads `pass`), and wherever
+`figure-auditor` audits that figure, one read-only
 pass over a preview of at most 1400 px judges what no script can: legibility
 at print scale, centring and balance, overlaps and crowding a reader would
 see, and whether labels and arrows read correctly. It returns `PASS`, or
