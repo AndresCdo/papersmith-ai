@@ -395,6 +395,8 @@ window.PAPERSMITH_I18N.es = {
   "header.loadingRuns": "Cargando corridas...",
   "theme.switch": "Cambiar tema",
   "textSize.label": "Tamaño del texto",
+  "update.badge": "⬆ smith {latest} disponible",
+  "update.title": "Ya salió papersmith-ai {latest} (instalado {installed}). Actualiza la CLI con `{command}` y luego ejecuta `{workspace}` en cada espacio de trabajo.",
   "board.refreshButton": "⟳ Actualizar tablero",
   "board.refreshTitle": "Regenera todos los artefactos del tablero e informa el estado del proyecto",
   "board.refreshing": "⟳ Actualizando…",

@@ -23,10 +23,12 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 from pathlib import Path
 
+from .. import __version__
 from ..errors import SourceError, UserError
-from . import fs, manifest
+from . import fs, manifest, update_check
 from .exit_codes import SUCCESS, USER_ERROR
 
 #: The standalone module a workspace runs for the dashboard backend.
@@ -372,6 +374,10 @@ def _child_env(workspace: Path) -> dict[str, str]:
     # The workspace's environment does not hold `papersmith`; the Smith Doctor
     # tab builds its rows with this interpreter instead.
     env["PAPERSMITH_CLI_PYTHON"] = sys.executable
+    # Nor `update_check`: the topbar's release badge compares the cache that
+    # check writes with this CLI's version and shows this upgrade command.
+    env["PAPERSMITH_CLI_VERSION"] = __version__
+    env["PAPERSMITH_UPGRADE_COMMAND"] = update_check.detect_channel().command
     # Nor does it know where this checkout keeps Caztor, the PDF tab's editor;
     # an operator's own CAZTOR_HOME wins.
     caztor = bundled_caztor()
@@ -675,6 +681,9 @@ def run_cli(args) -> int:
                   f"bookmarked login URL or paste the secret from {token_file} into the "
                   f"dashboard's terminal window")
     print(f"{prog} ui: press Ctrl+C to stop")
+    # Refresh the release cache the topbar badge reads, off the main thread:
+    # page load never waits on PyPI (at most one request a day, 2 s timeout).
+    threading.Thread(target=update_check.check, name="update-check", daemon=True).start()
     argv = build_server_argv(workspace, host, port, no_browser=args.no_browser,
                              interpreter=interpreter,
                              allowed_hosts=allowed or None,

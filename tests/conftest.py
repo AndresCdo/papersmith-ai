@@ -40,6 +40,11 @@ os.environ["XDG_CACHE_HOME"] = tempfile.mkdtemp(prefix="papersmith-test-cache-")
 os.environ["PAPERSMITH_KEYS_DIR"] = tempfile.mkdtemp(prefix="papersmith-test-keys-")
 for _variable in ("ASTA_API_KEY", "OPENALEX_API_KEY"):
     os.environ.pop(_variable, None)
+# `smith status`, `smith doctor` and `smith ui` ask PyPI for the latest
+# release (papersmith.core.update_check). The suite never reaches the network:
+# the check is off for every test, and tests/test_update_check.py turns it
+# back on with an injected fetcher.
+os.environ["PAPERSMITH_NO_UPDATE_CHECK"] = "1"
 
 
 # --- Process-state isolation (X8b) -----------------------------------------
