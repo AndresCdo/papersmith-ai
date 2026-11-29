@@ -14,7 +14,7 @@ Objective: a new `Revisions` tab in `smith ui` that ingests (1) the journal revi
   - The tab lives in the dashboard `smith ui` serves: `skills/_core/command_center/static/index.html` (the legacy board), with its panel in `static/revisions-panel.js`, next to the PDF Preview tab.
   - The React app in `ui/` is not served by `smith ui` by default, so it is not the target.
 - S4: extraction is honest. Text is extracted with `pdftotext` for PDF and `pandoc` for TEX, MD and DOCX. A missing tool or a failed extraction returns a typed status (`tool_missing`, `failed`, `unsupported`), never a silent empty text.
-- S5: this slice does not yet analyze reviews against the judge, build the improvement plan or create paper iterations. Those are the next slices of the plan (phase 1 analysis and plan, phase 2 evaluation and judges).
+- S5: analysis of each review against the judge's latest round (lexical, labelled `basis: lexical`), an iterable improvement plan (add, edit, drop, approve; history kept), iteration snapshots created on approval, a submission snapshot recorded once, and a structural evaluation of the base draft with a paper-type suggestion. Not yet: the semantic judgment by the reviewer agent, the style, AI-use and approval judges, and running the downstream phases (problem tree, hypotheses, experiments, PDF) from an approved iteration; approval lists them as `next_steps`.
 - S6: writes are contained. Reviewer labels are slugged; the server never trusts a client path; uploads are capped at 20 MiB.
 
 ## Tasks
@@ -24,6 +24,7 @@ Objective: a new `Revisions` tab in `smith ui` that ingests (1) the journal revi
 | T2 | S2, S4, S6 | inline | pending | draft ingestion in the same module, tests |
 | T3 | S1, S2 (API) | inline | pending | `GET /api/revisions`, `POST /api/revisions/review`, `POST /api/revisions/draft`, tests |
 | T4 | S3 | inline | done | `static/revisions-panel.js`, `static/index.html` (nav, pane, script, refresh), `static/i18n/{en,es}.js`, `tests/command-center-revisions-panel.test.mjs`, `tests/test_command_center_revisions_panel.py` |
+| T6 | S5 | inline | done | `skills/_core/command_center/revision_cycle.py`, endpoints under `/api/revisions/*`, CLI `python -m skills._core.command_center.revision_cycle`, tests `test_revision_cycle*.py` |
 | T5 | S3 (bundle) | dropped | n/a | Not needed: the legacy board is plain HTML and JS. A `vite build` would replace the shipped index.html and break the static export |
 
 ## Log
@@ -31,3 +32,4 @@ Objective: a new `Revisions` tab in `smith ui` that ingests (1) the journal revi
 - L2 (2026-11-29): operator confirmed the tab in `ui/`, the ingestion of jury reviews per round and the base draft, and the draft formats PDF, TEX, MD and DOCX.
 - L3 (2026-11-29): scope of this slice is S1-S4 and S6. S5 (analysis, plan, iterations, judges) follows in later slices.
 - L4 (2026-11-29), operator's correction, verbatim: «la pestaña debe aparecer en el tablero que usamos en smith cuando lanzamos smith ui, el mismo con el que el usuario interactua». The React tab built earlier in `ui/` was discarded as unused; S3 now targets the legacy board.
+- L5 (2026-11-29), operator's request, verbatim: «continua con los pendientes». Implemented S5 as listed above; the semantic judges and the downstream cascade remain to be built.

@@ -57,3 +57,21 @@ test('a refusal shows the server message, then its code, then a generic line', (
   assert.equal(refusalText({ ok: false, code: 'INVALID_ROUND' }), 'INVALID_ROUND');
   assert.equal(refusalText({ ok: false }), 'The upload was not stored.');
 });
+
+test('the analysis counts covered, new and unjudged observations across reviewers', () => {
+  const { analysisSummary } = load();
+  const analysis = {
+    reviewers: [
+      { observations: [{ status: 'covered' }, { status: 'new' }] },
+      { observations: [{ status: 'no judge round' }, { status: 'new' }] },
+    ],
+  };
+  assert.deepEqual(plain(analysisSummary(analysis)), { covered: 1, new: 2, unjudged: 1 });
+  assert.deepEqual(plain(analysisSummary(null)), { covered: 0, new: 0, unjudged: 0 });
+});
+
+test('a plan item shows its id, status and source, with the judge rank when it has one', () => {
+  const { planItemLabel } = load();
+  assert.equal(planItemLabel({ id: 'p1', status: 'open', source: 'reviewer:r1', judge_rank: null }), 'p1 · open · reviewer:r1');
+  assert.equal(planItemLabel({ id: 'p2', status: 'open', source: 'judge:3', judge_rank: 3 }), 'p2 · open · judge:3 · judge #3');
+});
