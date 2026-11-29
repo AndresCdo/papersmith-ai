@@ -31,6 +31,7 @@ from workspace_series import (
 
 SKILL_NAMES = (
     "datasets",
+    "draft-evaluation",
     "experiment-diagrams",
     "experimental-deliberation",
     "experimental-implementation",

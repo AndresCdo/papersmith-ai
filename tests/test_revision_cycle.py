@@ -173,7 +173,7 @@ def test_a_draft_is_evaluated_for_structure_and_a_type_suggestion(tmp_path):
     assert "Methods" in evaluation["sections_missing"]
     assert "Conclusions" in evaluation["sections_missing"]
     assert "suggested" in evaluation["paper_type"]
-    assert evaluation["pending"] == ["style score", "AI-use score", "approval judges"]
+    assert evaluation["pending"] == ["restructuring the problem tree, hypotheses and experiments (not built yet)"]
 
 
 def test_evaluating_a_missing_draft_is_refused(tmp_path):

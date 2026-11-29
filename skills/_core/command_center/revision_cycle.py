@@ -12,7 +12,8 @@
   experiments, PDF) are listed as ``next_steps``; this module does not run them.
 - ``record_submission``: the manuscript as sent to the journal, once. Snapshots are never removed.
 - ``evaluate_draft``: the base draft's structure, sections missing and a paper-type suggestion. Its style,
-  AI-use and approval judges are not in this module yet and are listed as ``pending``.
+  style, AI-use and approval judgements live in ``draft_judgment`` (the draft-judge agent); the
+  restructuring of problem tree and hypotheses from a draft is still ``pending``.
 """
 
 from __future__ import annotations
@@ -36,7 +37,7 @@ COVER_THRESHOLD = 0.3
 MAX_OBSERVATIONS = 80
 UNRESOLVED = ("pending", "not done")
 CORE_SECTIONS = ("Introduction", "Methods", "Results", "Conclusions")
-PENDING_JUDGES = ["style score", "AI-use score", "approval judges"]
+PENDING_JUDGES = ["restructuring the problem tree, hypotheses and experiments (not built yet)"]
 SEMANTIC_DIR = ".papersmith/revisions/semantic"
 VERDICTS = ("covered", "partly covered", "new", "not a concern")
 NEEDS_RANK = ("covered", "partly covered")

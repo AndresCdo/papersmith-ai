@@ -181,6 +181,35 @@
         ${item.journal ? `<span>${esc(item.journal)}</span>` : ''}</li>`).join('')}</ul>`;
   }
 
+  function judgmentBody(judgment) {
+    const j = judgment || { status: 'none', problems: [] };
+    const applied = j.status === 'applied' && j.scores;
+    const buttons = `<p><button type="button" class="button" data-revisions-op="draft-packet" ${busy ? 'disabled' : ''}>${esc(t('revisions.judgePacket'))}</button>
+      <button type="button" class="button" data-revisions-op="draft-plan" ${busy || !applied ? 'disabled' : ''}>${esc(t('revisions.judgePlan'))}</button></p>`;
+    if (applied) {
+      const judges = j.scores.judges;
+      return `<p>${esc(t('revisions.judgeScores', { style: judges.style.score, aiUse: judges.ai_use.score, approval: judges.approval.score }))}</p>
+      <p>${esc(t('revisions.judgeVerdict', { verdict: j.scores.final.verdict, reason: j.scores.final.reason }))}</p>${buttons}`;
+    }
+    const keys = { invalid: 'revisions.judgeInvalid', stale: 'revisions.judgeStale', unavailable: 'revisions.judgeUnavailable' };
+    const note = `<p class="panel__meta">${esc(t(keys[j.status] || 'revisions.judgeNone'))}</p>`;
+    const problems = (j.problems || []).length ? `<ul>${j.problems.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>` : '';
+    return `${note}${problems}${buttons}`;
+  }
+
+  function reconstructionBody(recon) {
+    const r = recon || { status: 'none', problems: [] };
+    if (r.status !== 'applied' || !r.artifacts) {
+      const keys = { invalid: 'revisions.reconInvalid', stale: 'revisions.reconStale' };
+      const problems = (r.problems || []).length ? `<ul>${r.problems.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>` : '';
+      return `<p class="panel__meta">${esc(t(keys[r.status] || 'revisions.reconNone'))}</p>${problems}`;
+    }
+    const tree = r.artifacts.problem_tree;
+    const unclear = r.artifacts.unclear.map((item) => `<li>${esc(item.area)}: ${esc(item.reason)}</li>`).join('');
+    return `<p>${esc(t('revisions.reconCounts', { central: t(tree.central_problem ? 'revisions.reconStated' : 'revisions.reconMissing'), causes: tree.causes.length, pillars: tree.pillars.length, hypotheses: tree.hypotheses.length }))}</p>
+      ${unclear ? `<p>${esc(t('revisions.reconUnclear'))}</p><ul>${unclear}</ul>` : ''}`;
+  }
+
   function evaluationBody() {
     if (cycle.evaluationError) return `<p class="panel__empty">${esc(cycle.evaluationError)}</p>`;
     const ev = cycle.evaluation;
@@ -190,7 +219,9 @@
       <p>${esc(t('revisions.evalFound', { sections: ev.sections_found.join(', ') || '—' }))}</p>
       <p>${esc(t('revisions.evalMissing', { sections: ev.sections_missing.join(', ') || '—' }))}</p>
       <p>${esc(t('revisions.evalType', { type: ev.paper_type.suggested || '—', confidence: ev.paper_type.confidence || '—' }))}</p>
-      <p class="panel__meta">${esc(t('revisions.evalPending', { items: ev.pending.join(', ') }))}</p>`;
+      <p class="panel__meta">${esc(t('revisions.evalPending', { items: ev.pending.join(', ') }))}</p>
+      ${judgmentBody(ev.judgment)}
+      ${reconstructionBody(ev.reconstruction)}`;
   }
 
   function render() {
@@ -295,6 +326,16 @@
     await refreshRevisionsPanel();
   }
 
+  async function runDraftJudgment(op) {
+    busy = true;
+    render();
+    const result = await post('/api/revisions/draft-judgment', { op });
+    busy = false;
+    if (!result.ok) return fail(result);
+    notice = { tone: 'ok', text: t('revisions.judgeDone', { op }) };
+    await refreshRevisionsPanel();
+  }
+
   async function analyzeRound() {
     busy = true;
     render();
@@ -375,6 +416,8 @@
     else if (name === 'generate') void runPlanOp('generate', {});
     else if (name === 'approve') void runPlanOp('approve', { label: 'iteration' });
     else if (name === 'drop') void runPlanOp('drop', { id: op.dataset.itemId });
+    else if (name === 'draft-packet') void runDraftJudgment('packet');
+    else if (name === 'draft-plan') void runDraftJudgment('plan');
   });
 
   document.addEventListener('submit', (event) => {

@@ -224,6 +224,8 @@ AGENT_STAGES = {
     "paper-reviewer": "audit",
     # Judges each journal-review observation against the final judge's round (skills/revision-cycle).
     "revision-analyst": "audit",
+    # Judges the uploaded base draft on style, AI use and approval (skills/draft-evaluation).
+    "draft-judge": "audit",
     # Transversal: reviews the prompt of every phase box that fails the prompt gate.
     "prompt-reviewer": "audit",
     "diagram-author": "figures",

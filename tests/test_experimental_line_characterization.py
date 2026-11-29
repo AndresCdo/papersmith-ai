@@ -64,7 +64,9 @@ DECLARED_ADDITIONS: dict[str, tuple[str, ...]] = {
     "kit.json": (r"^/skills/\+:paper-type$", r"^/skills/\+:study-protocol-deliberation$",
                   r"^/skills/\+:idea-shaping$",
                   # The revision cycle (odd/tasks/paper-revision-cycle.md): ships to every workspace; no flow calls it yet.
-                  r"^/skills/\+:revision-cycle$"),
+                  r"^/skills/\+:revision-cycle$",
+                  # The base-draft judgement (skills/draft-evaluation): ships to every workspace; no flow calls it yet.
+                  r"^/skills/\+:draft-evaluation$"),
 }
 
 

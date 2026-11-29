@@ -43,7 +43,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 
 from . import agents_view, ai_archive, ai_history, banco_suggest, ai_transcripts, atlas, atlas_build, atlas_manuscript, atlas_coverage, atlas_reference, decisions, experiments_tutor, experiments_view, math_view, office, phase_actions, phase_steps, terminal, tutor, history, paper_preview, novelty_graph, model_spec, manuscript_graph, paper_explorer
-from . import board_refresh, caztor, doctor_view, idea_view, keys_view, lines, localize, paper_revisions, paper_type_view, prompt_gate, prompt_review, revision_cycle, review_view, study_view, toolchain
+from . import board_refresh, caztor, doctor_view, idea_view, keys_view, lines, localize, draft_judgment, paper_revisions, paper_type_view, prompt_gate, prompt_review, revision_cycle, review_view, study_view, toolchain
 from ..paper_types import decision as paper_line
 from .health_inspector import get_wiring_health
 from .state_extractor import get_workspace_state, memo_by_file
@@ -4077,10 +4077,42 @@ def create_app(root: Path | str, *, debounce_ms: int = 300,
     @app.get("/api/revisions/draft-evaluation")
     def api_revisions_draft_evaluation() -> JSONResponse:
         try:
-            return JSONResponse(revision_cycle.evaluate_draft(root_path), headers=dict(_PAPER_HEADERS))
+            body = revision_cycle.evaluate_draft(root_path)
         except revision_cycle.CycleError as refusal:
             return JSONResponse({"ok": False, "code": refusal.code, "message": refusal.message},
                                 status_code=422, headers=dict(_PAPER_HEADERS))
+        try:
+            judgment = draft_judgment.check_scores(root_path)
+            reconstruction = draft_judgment.check_artifacts(root_path)
+        except draft_judgment.DraftError as refusal:
+            judgment = {"status": "unavailable", "problems": [refusal.message], "scores": None}
+            reconstruction = {"status": "unavailable", "problems": [refusal.message], "artifacts": None}
+        return JSONResponse({**body, "judgment": judgment, "reconstruction": reconstruction},
+                            headers=dict(_PAPER_HEADERS))
+
+    @app.post("/api/revisions/draft-judgment")
+    async def api_revisions_draft_judgment(request: Request) -> JSONResponse:
+        if not origin_is_same(request):
+            return JSONResponse({"ok": False, "code": "CROSS_ORIGIN", "message": "cross-origin request rejected"},
+                                status_code=403, headers=dict(_PAPER_HEADERS))
+        body = await _json_body(request)
+        if body is None:
+            return JSONResponse({"ok": False, "code": "INVALID_JSON", "message": "the body is not a JSON object"},
+                                status_code=422, headers=dict(_PAPER_HEADERS))
+        operation = body.get("op")
+        try:
+            if operation == "packet":
+                result = draft_judgment.draft_packet(root_path)
+            elif operation == "plan":
+                result = draft_judgment.add_improvements(root_path)
+            else:
+                return JSONResponse({"ok": False, "code": "INVALID_OPERATION",
+                                     "message": "op must be packet or plan"},
+                                    status_code=422, headers=dict(_PAPER_HEADERS))
+        except (draft_judgment.DraftError, revision_cycle.CycleError) as refusal:
+            return JSONResponse({"ok": False, "code": refusal.code, "message": refusal.message},
+                                status_code=422, headers=dict(_PAPER_HEADERS))
+        return JSONResponse({"ok": True, "result": result}, headers=dict(_PAPER_HEADERS))
 
     @app.post("/api/revisions/plan")
     async def api_revisions_plan_action(request: Request) -> JSONResponse:

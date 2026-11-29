@@ -57,7 +57,9 @@ _PROSE_FIELDS = ("role", "description", "models", "model_alerts")
 # (efficiency stage B, S5), which changes their `model` field.
 # Moved once more, on purpose: the `revision-analyst` agent (skills/revision-cycle) joins the
 # Audit phase. It is the only agent added, so the earlier pin is kept in the comment above.
-EXPERIMENTAL_VIEW_SHA256 = "a9eb004619e93941ff81db6b3e10b5cbbe0d3a2bf169f900f27bc10085845162"
+# Moved again, on purpose: the `draft-judge` agent (skills/draft-evaluation) joins the Audit phase.
+# Moved once more, on purpose: `draft-judge` now ends at the `reconstructed` stage, so its `stretch` field changes.
+EXPERIMENTAL_VIEW_SHA256 = "ced70da5e591d73ba460b6dca4d1a8023afe06e6f162bb9498ff2c470435f62d"
 
 
 class ExperimentalAgentsUnchangedTests(unittest.TestCase):

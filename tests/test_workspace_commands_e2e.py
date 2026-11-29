@@ -197,6 +197,7 @@ class HarnessCommandProjectionTests(unittest.TestCase):
 
     COMMAND_NAMES = (
         "datasets",
+        "draft-evaluation",
         "experiment-diagrams",
         "experimental-deliberation",
         "experimental-implementation",
