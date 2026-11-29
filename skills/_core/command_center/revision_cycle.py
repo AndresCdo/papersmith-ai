@@ -2,7 +2,10 @@
 
 - ``analyze_round``: each journal reviewer's observations, crosswalked with the latest round of the
   final judge's ``revisions`` (``.papersmith/paper_review.json``). The crosswalk is lexical (word overlap)
-  and is labelled ``basis: lexical``; a semantic pass by the reviewer agent can refine it later.
+  and is labelled ``basis: lexical``. The ``revision-analyst`` agent refines it: ``semantic_packet`` writes
+  the observations and the judge's revisions for the agent to read, and its verdicts in
+  ``.papersmith/revisions/semantic/round-N.json`` replace the lexical status of the observations they cover
+  (``basis: semantic``). Verdicts for another judge round are stale and ignored.
 - ``generate_plan`` / ``revise_plan`` / ``approve_plan``: an iterable improvement plan in
   ``.papersmith/revisions/plan.json``. Revisions add, edit or drop items and keep their history. Approving
   archives the plan and creates a new iteration snapshot. The downstream phases (problem tree, hypotheses,
@@ -34,6 +37,9 @@ MAX_OBSERVATIONS = 80
 UNRESOLVED = ("pending", "not done")
 CORE_SECTIONS = ("Introduction", "Methods", "Results", "Conclusions")
 PENDING_JUDGES = ["style score", "AI-use score", "approval judges"]
+SEMANTIC_DIR = ".papersmith/revisions/semantic"
+VERDICTS = ("covered", "partly covered", "new", "not a concern")
+NEEDS_RANK = ("covered", "partly covered")
 NEXT_STEPS = [
     "Refresh the problem tree, pillars and hypotheses from the new iteration (Update board, /proposal-deliberation).",
     "Run /experimental-deliberation and the experiments only where a finding or a design decision changed.",
@@ -68,6 +74,10 @@ def _now() -> str:
 def _tokens(text: str) -> set[str]:
     folded = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii").lower()
     return {word for word in re.findall(r"[a-z0-9]+", folded) if len(word) >= 4 and word not in _STOPWORDS}
+
+
+def _squash(text: str) -> str:
+    return " ".join(text.split()).lower()
 
 
 def _similarity(left: str, right: str) -> float:
@@ -125,21 +135,123 @@ def _reviewer_text(root: Path, round_number: int, reviewer: dict[str, Any]) -> t
     return path.read_text(encoding="utf-8", errors="replace"), version
 
 
-def analyze_round(root: Path, round_number: int) -> dict[str, Any]:
-    """Each reviewer's observations for one round, each marked against the judge's latest round."""
+def _packet_file(root: Path, round_number: int) -> Path:
+    return Path(root) / SEMANTIC_DIR / f"round-{round_number}.packet.json"
+
+
+def _verdict_file(root: Path, round_number: int) -> Path:
+    return Path(root) / SEMANTIC_DIR / f"round-{round_number}.json"
+
+
+def _check_round(round_number: int) -> None:
     if round_number not in pr.ROUNDS:
         raise CycleError("INVALID_ROUND", "the round is 1, 2 or 3")
+
+
+def semantic_packet(root: Path, round_number: int) -> dict[str, Any]:
+    """The material the revision-analyst agent reads: every observation of the round and the judge's revisions."""
+    _check_round(round_number)
+    analysis = analyze_round(root, round_number)
+    if analysis["judge_round"] is None:
+        raise CycleError("NO_JUDGE_ROUND", "the final judge has no round to compare the reviews against")
+    observations = [{"id": o["id"], "reviewer": r["id"], "text": o["text"]}
+                    for r in analysis["reviewers"] for o in r["observations"]]
+    if not observations:
+        raise CycleError("NO_OBSERVATIONS", "no reviewer text is ingested for this round")
+    judge = _judge(root) or {}
+    revisions = [{"rank": r.get("rank"), "text": str(r.get("text", "")), "status": r.get("status")}
+                 for r in (judge.get("revisions") or []) if isinstance(r, dict)]
+    packet = {"schema": 1, "round": round_number, "judge_round": analysis["judge_round"], "generated_at": _now(),
+              "verdicts": list(VERDICTS), "observations": observations, "judge_revisions": revisions}
+    path = _packet_file(root, round_number)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(packet, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"packet": str(path), "observations": len(observations), "judge_revisions": len(revisions),
+            "judge_round": analysis["judge_round"], "verdict_file": str(_verdict_file(root, round_number))}
+
+
+def _read_json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def check_semantic(root: Path, round_number: int) -> dict[str, Any]:
+    """Validate the agent's verdicts against the packet. Invalid verdicts are reported and never applied.
+
+    ``status`` is ``none`` (no verdict file), ``stale`` (the judge has a newer round than the packet),
+    ``invalid`` (the file does not parse) or ``applied``.
+    """
+    _check_round(round_number)
+    verdict_path = _verdict_file(root, round_number)
+    if not verdict_path.is_file():
+        return {"status": "none", "problems": [], "verdicts": {}}
+    packet_path = _packet_file(root, round_number)
+    if not packet_path.is_file():
+        raise CycleError("NO_PACKET", "the verdicts have no packet to check against: run semantic-packet first")
+    packet = _read_json(packet_path)
+    try:
+        data = _read_json(verdict_path)
+    except ValueError as error:
+        return {"status": "invalid", "problems": [f"the verdict file does not parse: {error}"], "verdicts": {}}
+    judge = _judge(root)
+    if judge is None or judge.get("round") != packet["judge_round"]:
+        return {"status": "stale", "problems": [], "verdicts": {}}
+    ids = {o["id"] for o in packet["observations"]}
+    ranks = {int(r["rank"]) for r in packet["judge_revisions"] if str(r.get("rank", "")).isdigit()}
+    problems: list[str] = []
+    if data.get("round") != round_number:
+        problems.append(f"the verdicts are for round {data.get('round')!r}, not {round_number}")
+    verdicts: dict[str, dict[str, Any]] = {}
+    for entry in data.get("verdicts") or []:
+        if not isinstance(entry, dict) or entry.get("id") not in ids:
+            problems.append(f"unknown observation: {entry.get('id') if isinstance(entry, dict) else entry!r}")
+            continue
+        oid, verdict = entry["id"], entry.get("verdict")
+        if verdict not in VERDICTS:
+            problems.append(f"{oid}: verdict {verdict!r} is not one of {', '.join(VERDICTS)}")
+            continue
+        if not str(entry.get("reason", "")).strip():
+            problems.append(f"{oid}: a reason is required")
+            continue
+        rank = entry.get("judge_rank")
+        if verdict in NEEDS_RANK and (not isinstance(rank, int) or rank not in ranks):
+            problems.append(f"{oid}: {verdict} needs the judge_rank of one of the judge's revisions")
+            continue
+        sources = [o["text"] for o in packet["observations"] if o["id"] == oid]
+        sources += [str(r.get("text", "")) for r in packet["judge_revisions"] if r.get("rank") == rank]
+        quote = _squash(str(entry.get("quote", "")))
+        if not quote or not any(quote in _squash(source) for source in sources):
+            problems.append(f"{oid}: the quote must appear word for word in the observation or the cited revision")
+            continue
+        verdicts[oid] = {"verdict": verdict, "judge_rank": rank if verdict in NEEDS_RANK else None,
+                         "reason": str(entry["reason"]).strip()}
+    return {"status": "applied", "problems": problems, "verdicts": verdicts}
+
+
+def analyze_round(root: Path, round_number: int) -> dict[str, Any]:
+    """Each reviewer's observations for one round, each marked against the judge's latest round.
+
+    The lexical crosswalk marks every observation; the revision-analyst's verdicts, when valid and current,
+    replace the mark of the observations they cover (``basis: semantic``).
+    """
+    _check_round(round_number)
     state = pr.state(root)
     reviewers = state["rounds"][round_number - 1]["reviewers"]
     judge = _judge(root)
     judge_round = judge.get("round") if judge else None
     revisions = [r for r in (judge.get("revisions") or []) if isinstance(r, dict)] if judge else []
+    semantic = {"status": "none", "problems": [], "verdicts": {}}
+    if judge is not None and _verdict_file(root, round_number).is_file():
+        try:
+            semantic = check_semantic(root, round_number)
+        except CycleError as missing:
+            semantic = {"status": "no packet", "problems": [missing.message], "verdicts": {}}
     result: list[dict[str, Any]] = []
     for reviewer in reviewers:
         text, version = _reviewer_text(root, round_number, reviewer)
         observations: list[dict[str, Any]] = []
         for index, sentence in enumerate(extract_observations(text) if text else [], start=1):
-            entry: dict[str, Any] = {"id": f"{reviewer['id']}-o{index}", "text": sentence, "basis": "lexical",
+            oid = f"{reviewer['id']}-o{index}"
+            entry: dict[str, Any] = {"id": oid, "text": sentence, "basis": "lexical",
                                      "judge_rank": None, "judge_status": None, "similarity": 0.0}
             if judge is None:
                 entry["status"] = "no judge round"
@@ -151,10 +263,18 @@ def analyze_round(root: Path, round_number: int) -> dict[str, Any]:
                     entry.update(status="covered", judge_rank=best.get("rank"), judge_status=best.get("status"))
                 else:
                     entry["status"] = "new"
+            verdict = semantic["verdicts"].get(oid)
+            if verdict is not None:
+                entry.update(status=verdict["verdict"], judge_rank=verdict["judge_rank"], basis="semantic",
+                             reason=verdict["reason"])
             observations.append(entry)
         result.append({"id": reviewer["id"], "label": reviewer["label"], "version": version,
                        "text_extracted": text is not None, "observations": observations})
-    return {"round": round_number, "judge_round": judge_round, "basis": "lexical", "reviewers": result}
+    applied = bool(semantic["verdicts"])
+    return {"round": round_number, "judge_round": judge_round, "basis": "semantic" if applied else "lexical",
+            "semantic": {"status": semantic["status"], "applied": len(semantic["verdicts"]),
+                         "problems": semantic["problems"]},
+            "reviewers": result}
 
 
 def load_plan(root: Path) -> dict[str, Any] | None:
@@ -190,11 +310,16 @@ def generate_plan(root: Path, round_number: int) -> dict[str, Any]:
 
     for reviewer in analysis["reviewers"]:
         for observation in reviewer["observations"]:
-            if observation["status"] == "new" or observation["status"] == "no judge round":
+            status, rank = observation["status"], observation["judge_rank"]
+            if status in ("new", "no judge round"):
                 add(f"reviewer:{reviewer['id']}", observation["text"], None)
-            elif observation["judge_rank"] in unresolved:
-                linked.add(int(observation["judge_rank"]))
-                add(f"reviewer:{reviewer['id']}", observation["text"], int(observation["judge_rank"]))
+            elif status == "partly covered":
+                if rank in unresolved:
+                    linked.add(int(rank))
+                add(f"reviewer:{reviewer['id']}", observation["text"], int(rank) if rank is not None else None)
+            elif status == "covered" and rank in unresolved:
+                linked.add(int(rank))
+                add(f"reviewer:{reviewer['id']}", observation["text"], int(rank))
     for rank, revision in sorted(unresolved.items()):
         if rank not in linked:
             add(f"judge:{rank}", str(revision.get("text", "")), rank)
@@ -357,6 +482,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", default=".", help="the workspace root")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("analyze").add_argument("round", type=int)
+    commands.add_parser("semantic-packet").add_argument("round", type=int)
+    commands.add_parser("semantic-check").add_argument("round", type=int)
     commands.add_parser("plan-generate").add_argument("round", type=int)
     commands.add_parser("plan-show")
     revise = commands.add_parser("plan-revise")
@@ -376,6 +503,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "analyze":
             output = analyze_round(root, args.round)
+        elif args.command == "semantic-packet":
+            output = semantic_packet(root, args.round)
+        elif args.command == "semantic-check":
+            output = check_semantic(root, args.round)
         elif args.command == "plan-generate":
             output = generate_plan(root, args.round)
         elif args.command == "plan-show":
