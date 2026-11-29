@@ -10,8 +10,9 @@ Objective: a new `Revisions` tab in `smith ui` that ingests (1) the journal revi
   - Phase 2 ingests a base draft: paper, thesis or document.
   - Accepted formats for the draft: PDF, TEX, MD, DOCX (operator choice: «para el tipo de paper los formatos mas completos»).
   - The draft is stored with its original, and its text is extracted to MD. Every upload is a new version.
-- S3: operator request, verbatim: «panel nuevo como pestaña en ui»
-  - A new tab `Revisions` in `ui/` (the React board), next to Preview.
+- S3: operator request, verbatim: «la pestaña debe aparecer en el tablero que usamos en smith cuando lanzamos smith ui, el mismo con el que el usuario interactua»
+  - The tab lives in the dashboard `smith ui` serves: `skills/_core/command_center/static/index.html` (the legacy board), with its panel in `static/revisions-panel.js`, next to the PDF Preview tab.
+  - The React app in `ui/` is not served by `smith ui` by default, so it is not the target.
 - S4: extraction is honest. Text is extracted with `pdftotext` for PDF and `pandoc` for TEX, MD and DOCX. A missing tool or a failed extraction returns a typed status (`tool_missing`, `failed`, `unsupported`), never a silent empty text.
 - S5: this slice does not yet analyze reviews against the judge, build the improvement plan or create paper iterations. Those are the next slices of the plan (phase 1 analysis and plan, phase 2 evaluation and judges).
 - S6: writes are contained. Reviewer labels are slugged; the server never trusts a client path; uploads are capped at 20 MiB.
@@ -22,10 +23,11 @@ Objective: a new `Revisions` tab in `smith ui` that ingests (1) the journal revi
 | T1 | S1, S4, S6 | inline (one understood module) | pending | `skills/_core/command_center/paper_revisions.py`, tests |
 | T2 | S2, S4, S6 | inline | pending | draft ingestion in the same module, tests |
 | T3 | S1, S2 (API) | inline | pending | `GET /api/revisions`, `POST /api/revisions/review`, `POST /api/revisions/draft`, tests |
-| T4 | S3 | inline | pending | `ui/src/lib/hash.ts`, `ui/src/App.tsx`, `ui/src/components/revisions/`, `ui/src/hooks/useRevisions.ts`, vitest |
-| T5 | S3 (bundle) | inline | pending | `vite build` output in `skills/_core/command_center/static/` |
+| T4 | S3 | inline | done | `static/revisions-panel.js`, `static/index.html` (nav, pane, script, refresh), `static/i18n/{en,es}.js`, `tests/command-center-revisions-panel.test.mjs`, `tests/test_command_center_revisions_panel.py` |
+| T5 | S3 (bundle) | dropped | n/a | Not needed: the legacy board is plain HTML and JS. A `vite build` would replace the shipped index.html and break the static export |
 
 ## Log
 - L1 (2026-11-29), operator's original request, verbatim: «explora como construir un panel despues del panel previsualizacion pdf que permita: 1) cargar o ibcluir las revisiones del paper por parte de expertos despues de enviar a revista, con control de ronda 1, ronda 2 y ronda 3. sw debe analizar la revision de cada jurado, cotejarla con la revision final del juez smith, y proponer un plan de mejora. ese plan de poder iterarse fon el usuario por terminal cli o ppr el panel de smith ui, y al aprobarlo, debe crearse una nueva iteracion del paper, sin borrar las anteriores y la del envio ... 2) el usuario podra iniciar un proyecto smith pero modo evaluacion reestructuracion. en ese caso tendremos un birrador de paper, tesis, dociemnto base y el usuario indicara donde encotnrarlo.»
 - L2 (2026-11-29): operator confirmed the tab in `ui/`, the ingestion of jury reviews per round and the base draft, and the draft formats PDF, TEX, MD and DOCX.
 - L3 (2026-11-29): scope of this slice is S1-S4 and S6. S5 (analysis, plan, iterations, judges) follows in later slices.
+- L4 (2026-11-29), operator's correction, verbatim: «la pestaña debe aparecer en el tablero que usamos en smith cuando lanzamos smith ui, el mismo con el que el usuario interactua». The React tab built earlier in `ui/` was discarded as unused; S3 now targets the legacy board.
