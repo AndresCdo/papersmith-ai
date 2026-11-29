@@ -43,7 +43,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 
 from . import agents_view, ai_archive, ai_history, banco_suggest, ai_transcripts, atlas, atlas_build, atlas_manuscript, atlas_coverage, atlas_reference, decisions, experiments_tutor, experiments_view, math_view, office, phase_actions, phase_steps, terminal, tutor, history, paper_preview, novelty_graph, model_spec, manuscript_graph, paper_explorer
-from . import board_refresh, caztor, doctor_view, idea_view, keys_view, lines, localize, paper_type_view, prompt_gate, prompt_review, review_view, study_view, toolchain
+from . import board_refresh, caztor, doctor_view, idea_view, keys_view, lines, localize, paper_revisions, paper_type_view, prompt_gate, prompt_review, review_view, study_view, toolchain
 from ..paper_types import decision as paper_line
 from .health_inspector import get_wiring_health
 from .state_extractor import get_workspace_state, memo_by_file
@@ -1190,6 +1190,33 @@ def _read_candidates_file(root: Path, name: str) -> tuple[dict[str, Any] | None,
         return None, {"code": "CANDIDATES_UNREADABLE",
                       "message": f"paper/{name} cannot be read ({exc})"}
     return document, None
+
+
+async def _revision_upload(request: Request, root: Path, *, review: bool) -> JSONResponse:
+    """A journal review (round, reviewer) or a base draft, from a JSON body with base64 content.
+
+    Refusals answer with a typed code: they never store a partial file.
+    """
+    try:
+        body = await request.json()
+    except ValueError:
+        return JSONResponse({"ok": False, "code": "INVALID_JSON", "message": "the body is not JSON"},
+                            status_code=422, headers=dict(_PAPER_HEADERS))
+    if not isinstance(body, dict):
+        return JSONResponse({"ok": False, "code": "INVALID_JSON", "message": "the body is not an object"},
+                            status_code=422, headers=dict(_PAPER_HEADERS))
+    try:
+        payload = paper_revisions.decode_content(body.get("content_base64"))
+        if review:
+            round_number = body.get("round")
+            result = paper_revisions.ingest_review(root, round_number, body.get("reviewer", ""),
+                                                   str(body.get("filename", "")), payload)
+        else:
+            result = paper_revisions.ingest_draft(root, str(body.get("filename", "")), payload)
+    except paper_revisions.RevisionError as refusal:
+        return JSONResponse({"ok": False, "code": refusal.code, "message": refusal.message},
+                            status_code=422, headers=dict(_PAPER_HEADERS))
+    return JSONResponse({"ok": True, **result}, headers=dict(_PAPER_HEADERS))
 
 
 PAPER_REVIEW_FILE = ".papersmith/paper_review.json"
@@ -3985,6 +4012,26 @@ def create_app(root: Path | str, *, debounce_ms: int = 300,
     @app.get("/api/paper/review")
     def api_paper_review() -> JSONResponse:
         return JSONResponse(_paper_review_state(root_path), headers=dict(_PAPER_HEADERS))
+
+    # The revision cycle (odd/tasks/paper-revision-cycle.md): journal reviews per round
+    # and the base draft. Uploads arrive as JSON with base64 content.
+    @app.get("/api/revisions")
+    def api_revisions() -> JSONResponse:
+        return JSONResponse(paper_revisions.state(root_path), headers=dict(_PAPER_HEADERS))
+
+    @app.post("/api/revisions/review")
+    async def api_revisions_review(request: Request) -> JSONResponse:
+        if not origin_is_same(request):
+            return JSONResponse({"ok": False, "code": "CROSS_ORIGIN", "message": "cross-origin request rejected"},
+                                status_code=403, headers=dict(_PAPER_HEADERS))
+        return await _revision_upload(request, root_path, review=True)
+
+    @app.post("/api/revisions/draft")
+    async def api_revisions_draft(request: Request) -> JSONResponse:
+        if not origin_is_same(request):
+            return JSONResponse({"ok": False, "code": "CROSS_ORIGIN", "message": "cross-origin request rejected"},
+                                status_code=403, headers=dict(_PAPER_HEADERS))
+        return await _revision_upload(request, root_path, review=False)
 
     @app.get("/api/translations")
     async def api_translations(lang: str = "es") -> JSONResponse:

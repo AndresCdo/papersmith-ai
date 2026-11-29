@@ -1,0 +1,31 @@
+# Paper revision cycle: journal reviews and base draft ingestion (release TBD)
+Objective: a new `Revisions` tab in `smith ui` that ingests (1) the journal reviewers' reviews per round 1, 2 and 3 after submission, and (2) a base draft (paper, thesis or document) for the restructuring mode. Branch `feat/paper-revision-cycle`. Runner: `.venv/bin/python -m pytest`; UI: `npm test` and `npm run build` in `ui/`. Delivery: ordinary repository policy; no push.
+
+## Specs
+- S1: operator request, verbatim: «cargar o incluir las revisiones del paper por parte de expertos despues de enviar a revista, con control de ronda 1, ronda 2 y ronda 3.»
+  - Each round is 1, 2 or 3. A reviewer's review is stored per round and per reviewer.
+  - Accepted formats for reviews: PDF, MD, TXT.
+  - Every upload is a new version. Earlier versions are never overwritten or deleted.
+- S2: operator request, verbatim: «se deben ingestar tanto las revisiones de los jurados cuando existan en 1, como el borrador de paper, tesis o documento base en 2»
+  - Phase 2 ingests a base draft: paper, thesis or document.
+  - Accepted formats for the draft: PDF, TEX, MD, DOCX (operator choice: «para el tipo de paper los formatos mas completos»).
+  - The draft is stored with its original, and its text is extracted to MD. Every upload is a new version.
+- S3: operator request, verbatim: «panel nuevo como pestaña en ui»
+  - A new tab `Revisions` in `ui/` (the React board), next to Preview.
+- S4: extraction is honest. Text is extracted with `pdftotext` for PDF and `pandoc` for TEX, MD and DOCX. A missing tool or a failed extraction returns a typed status (`tool_missing`, `failed`, `unsupported`), never a silent empty text.
+- S5: this slice does not yet analyze reviews against the judge, build the improvement plan or create paper iterations. Those are the next slices of the plan (phase 1 analysis and plan, phase 2 evaluation and judges).
+- S6: writes are contained. Reviewer labels are slugged; the server never trusts a client path; uploads are capped at 20 MiB.
+
+## Tasks
+| ID | Specs | Route | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| T1 | S1, S4, S6 | inline (one understood module) | pending | `skills/_core/command_center/paper_revisions.py`, tests |
+| T2 | S2, S4, S6 | inline | pending | draft ingestion in the same module, tests |
+| T3 | S1, S2 (API) | inline | pending | `GET /api/revisions`, `POST /api/revisions/review`, `POST /api/revisions/draft`, tests |
+| T4 | S3 | inline | pending | `ui/src/lib/hash.ts`, `ui/src/App.tsx`, `ui/src/components/revisions/`, `ui/src/hooks/useRevisions.ts`, vitest |
+| T5 | S3 (bundle) | inline | pending | `vite build` output in `skills/_core/command_center/static/` |
+
+## Log
+- L1 (2026-11-29), operator's original request, verbatim: «explora como construir un panel despues del panel previsualizacion pdf que permita: 1) cargar o ibcluir las revisiones del paper por parte de expertos despues de enviar a revista, con control de ronda 1, ronda 2 y ronda 3. sw debe analizar la revision de cada jurado, cotejarla con la revision final del juez smith, y proponer un plan de mejora. ese plan de poder iterarse fon el usuario por terminal cli o ppr el panel de smith ui, y al aprobarlo, debe crearse una nueva iteracion del paper, sin borrar las anteriores y la del envio ... 2) el usuario podra iniciar un proyecto smith pero modo evaluacion reestructuracion. en ese caso tendremos un birrador de paper, tesis, dociemnto base y el usuario indicara donde encotnrarlo.»
+- L2 (2026-11-29): operator confirmed the tab in `ui/`, the ingestion of jury reviews per round and the base draft, and the draft formats PDF, TEX, MD and DOCX.
+- L3 (2026-11-29): scope of this slice is S1-S4 and S6. S5 (analysis, plan, iterations, judges) follows in later slices.
