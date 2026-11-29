@@ -51,6 +51,7 @@ SKILL_NAMES = (
     "proposal-implementation",
     "remote-execution",
     "remote-parallelism",
+    "revision-cycle",
     "skill-audit",
     "study-protocol-deliberation",
     "ui-github",

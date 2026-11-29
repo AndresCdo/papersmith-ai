@@ -62,13 +62,14 @@ COMMAND_NAMES = (
     "proposal-implementation",
     "remote-execution",
     "remote-parallelism",
+    "revision-cycle",
     "skill-audit",
     "study-protocol-deliberation",
     "ui-github",
     "upgrade-project",
 )
 
-#: The thirty-four agent definitions, in the deterministic order
+#: The thirty-five agent definitions, in the deterministic order
 #: ``collect_pi_agents`` sorts them into. Pinned literally so a new or renamed
 #: agent has to be acknowledged here -- and in the `.pi/agents/` projection
 #: the Pi harness discovers.
@@ -100,6 +101,7 @@ AGENT_NAMES = (
     "paper-type-advisor",
     "prompt-reviewer",
     "redactor",
+    "revision-analyst",
     "section-grounding-auditor",
     "sota-grapher",
     "sota-scout",

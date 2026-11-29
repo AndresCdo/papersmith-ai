@@ -55,7 +55,9 @@ _PROSE_FIELDS = ("role", "description", "models", "model_alerts")
 # pin, 23e55db8f11c4e0eb8a623a8c48f891d04402162992c02e584466e3750936ffc.
 # Moved again, on purpose: the four writing judges now pin `model: opus`
 # (efficiency stage B, S5), which changes their `model` field.
-EXPERIMENTAL_VIEW_SHA256 = "8e265535cb4d034464c87484f02038717bd7f9dcaa193902fa1cd0548ed85683"
+# Moved once more, on purpose: the `revision-analyst` agent (skills/revision-cycle) joins the
+# Audit phase. It is the only agent added, so the earlier pin is kept in the comment above.
+EXPERIMENTAL_VIEW_SHA256 = "a9eb004619e93941ff81db6b3e10b5cbbe0d3a2bf169f900f27bc10085845162"
 
 
 class ExperimentalAgentsUnchangedTests(unittest.TestCase):

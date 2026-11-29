@@ -222,6 +222,8 @@ AGENT_STAGES = {
     "translation-style-reviewer": "writing",
     # Reviews the compiled paper against the main-track review form.
     "paper-reviewer": "audit",
+    # Judges each journal-review observation against the final judge's round (skills/revision-cycle).
+    "revision-analyst": "audit",
     # Transversal: reviews the prompt of every phase box that fails the prompt gate.
     "prompt-reviewer": "audit",
     "diagram-author": "figures",
