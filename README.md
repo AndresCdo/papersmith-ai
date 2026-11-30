@@ -87,7 +87,7 @@ The full path, from a PDF to a compiled paper:
 |---|---------|----------|-------------------------|
 | 0 | `/idea-shaping` (or `smith idea`, or the dashboard's *Idea* tab) | Optional, before step 1 (lane 2a of the dashboard's phase 2), for an idea that is still vague: you decide which knowledge bank to use (`banco-lia`, another bank MCP, or none), then answer one question at a time about your author profile (ORCID, OpenAlex, or a Google Scholar link used only to find you in OpenAlex), your experience and your interests; the engine proposes three topics, each with its evidence and where it came from (in the conversation the `idea-guide` agent also suggests topics and a draft), you pick or combine them, and a draft of at least two sentences that passes the plausibility prompt gate becomes `/plausibility <draft>` when you launch it | `.papersmith/idea_brief.json` |
 | 1 | `/plausibility` | Explores the idea before any ingestion, in three stretches: it tracks ~25 references through their abstracts, maps the constellation in a single HTML and discusses the plausibility of the hypothesis against that SOTA. Without clear sentences, start with step 0: its *Idea* tab's thematic help (step 4) turns 3 to 5 keywords into a proposed idea from the lab bank (`banco-lia`) that you edit and approve before it runs as this prompt | `sota-pool/` (ignored, like `guidance/`) |
-| 1b | `/paper-type` (or the dashboard's *Tipo de paper* tab) | Once you accept the plausibility report: scores the idea against smith's eight paper types (a deterministic 0-100 match per type, no model call), has the `paper-type-advisor` agent relate each type to the idea and propose a type and variant, and records the type you agree. An applied-AI type keeps this flow; any other moves the workspace to its own line with `smith kind set <type> --by <name>` (see [The paper type and the eight lines](#the-paper-type-and-the-eight-lines)) | `.papersmith/plausibility.json` (the accepted idea) and `.papersmith/paper_type.json` (scores, suggestion, agreement) |
+| 1b | `/paper-type` (or the dashboard's *Tipo de paper* tab) | Once you accept the plausibility report: scores the idea against smith's nine paper types (a deterministic 0-100 match per type, no model call), has the `paper-type-advisor` agent relate each type to the idea and propose a type and variant, and records the type you agree. An applied-AI type keeps this flow; any other moves the workspace to its own line with `smith kind set <type> --by <name>` (see [The paper type and the eight lines](#the-paper-type-and-the-eight-lines)) | `.papersmith/plausibility.json` (the accepted idea) and `.papersmith/paper_type.json` (scores, suggestion, agreement) |
 | 2 | `/paper-ingestion` | Converts the reference PDFs into readable Markdown (equations in LaTeX, tables as tables, figures as files) | `guidance/<folder>/` |
 | 3 | `/proposal-deliberation` | Builds the proposal with you in one order — the central problem and its pillars, then the hypotheses, then the mathematics, each locked until the one before it exists — and publishes each agreement as a managed revision, with the SOTA constellation alongside; every idea is then justified by 2 to 5 SOTA pool citations, and the `paper-reviewer` agent classifies its contribution type | `proposals/` (the revision and its `graph.html`); the citations in `.papersmith/citations.json`; the contribution type in `.papersmith/model_spec.json` |
 | 3b | `/math-tutor` | Before implementing a revision: a Socratic tutor that discusses its concept map and mathematics with you, reads the pages you draw by hand, and checks your understanding of why the novelty holds | nothing on disk but its thread (`.papersmith/math-tutor/`); used from the dashboard's Mapa Conceptual & Modelo tab |
@@ -120,7 +120,7 @@ through `/paper-ingestion`; the deliberation is then carried out with
 `/proposal-deliberation`. Steps 4 to 10b only make sense once there's a published proposal
 and a target repository to implement it in.
 
-### The paper type and the eight lines
+### The paper type and the nine lines
 
 The table above is the **experimental line**, for an applied-AI paper (a
 method measured against the state of the art). After plausibility,
@@ -144,6 +144,7 @@ its board in `smith ui` and its final-judge rubric.
 | `data-resource` | A corpus, dataset or benchmark as the contribution (Datasheets for Datasets) | [The data-resource line](#the-data-resource-line) |
 | `experiment-intervention` | Trials with people and field, crop or animal experiments (CONSORT 2025, ARRIVE 2.0) | [The experiment-intervention line](#the-experiment-intervention-line) |
 | `qualitative-participatory` | Qualitative or mixed-methods studies, expert consensus and foresight, experience reports (SRQR, COREQ) | [The qualitative-participatory line](#the-qualitative-participatory-line) |
+| `restructure` | A base draft the operator already wrote, rebuilt around its problem tree, hypotheses and experiments | [The restructure line](#the-restructure-line-rebuilding-a-base-draft) |
 
 A new workspace picks its line with `smith init --kind <line>`. An existing
 one moves with `smith kind set <type> --by <name>` once `/paper-type` has
@@ -918,6 +919,30 @@ collection and the analytic sign-off stay human.
 `/qualitative-participatory status` reports where the study stands. Details
 in
 [skills/qualitative-participatory/SKILL.md](skills/qualitative-participatory/SKILL.md).
+
+### The restructure line (rebuilding a base draft)
+
+`smith init --kind restructure` starts a workspace for a draft the operator
+already wrote (a paper, thesis or document). The draft is reconstructed first by
+`draft-evaluation` in the Revisions tab (`.papersmith/revisions/draft-evaluation/artifacts.json`);
+the line then rebuilds its problem tree, hypotheses and experiments as the
+paper's sections, in `sections-restructure/`. Every element carries a quote from
+the draft or an `unclear` marker, and nothing is invented. The operator approves
+each rebuilt section before it is archived. Details in
+[skills/restructure/SKILL.md](skills/restructure/SKILL.md).
+
+### After submission: the revision cycle
+
+The dashboard's **Revisions** tab (in `smith ui`) ingests the journal reviewers'
+reviews per round (1, 2 or 3) as PDF, MD or TXT, and stores every upload as a
+new version. For each observation it compares the reviewer's text with the final
+judge's latest round, through the `revision-analyst` agent, and holds an
+improvement plan the operator approves; approval creates a new iteration of the
+paper and keeps every earlier one. A base draft (PDF, TEX, MD or DOCX) is judged
+on style, AI use and approval by `draft-evaluation`, and its improvements join the
+same plan. The downstream phases (problem tree, hypotheses, experiments, PDF) are
+not yet run from an approved iteration. Details in
+[skills/revision-cycle/SKILL.md](skills/revision-cycle/SKILL.md).
 
 ### Open the dashboard from another device
 

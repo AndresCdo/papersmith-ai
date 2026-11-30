@@ -3802,6 +3802,24 @@ plausibility* in the Idea tab, is the operator's decision. The conversation
 follows the operator's language; the brief stays English. The full contract
 is [`skills/idea-shaping/SKILL.md`](../skills/idea-shaping/SKILL.md).
 
+### 33. `restructure` — a base draft rebuilt around its problem tree, hypotheses and experiments
+
+**When.** Only in a restructure workspace (`smith init --kind restructure`): a draft the operator already wrote, reconstructed by `draft-evaluation`. Other workspaces never receive this skill.
+
+**How it runs.** The stages are `read` (the reconstruction exists and every element has a quote or an `unclear` entry), `rebuilt` (the sections `04-problem-tree.md`, `05-hypotheses.md`, `06-methods.md` and `07-results.md` of `sections-restructure/` are written, each element with its quote; `python -m skills._core.command_center.restructure_rebuild --root <dir> rebuild-check` must print `ok: true`) and `approved` (the operator approves each section, and only then is it archived). A refused element goes back to the reconstruction, never into a section. The judgement of the draft's style, AI use and approval stays with `draft-evaluation`. Details in [skills/restructure/SKILL.md](../skills/restructure/SKILL.md).
+
+### 34. `revision-cycle` — journal reviews per round, judged against the final judge
+
+**When.** After submission, whenever journal reviews arrive, in any workspace that has a manuscript and a final judge's round.
+
+**How it runs.** Reviews are ingested per round (1, 2 or 3) from the Revisions tab or `python -m skills._core.command_center.revision_cycle --root <dir>`; PDF, MD and TXT are accepted, every upload is a new version, and a missing extraction tool or a failed extraction returns a typed status, never an empty text. The stages are `ingested`, `judged` (the `revision-analyst` agent writes one verdict per observation, `covered`, `partly covered`, `new` or `not a concern`, each with a reason and a quote that appears word for word in the text; `semantic-packet`, `semantic-check`; a verdict for an older judge round is stale) and `approved` (`plan-generate`, `plan-revise`, `plan-approve`, then `submit` once). Approval creates a new iteration and keeps every earlier one. Details in [skills/revision-cycle/SKILL.md](../skills/revision-cycle/SKILL.md).
+
+### 35. `draft-evaluation` — a base draft judged on style, AI use and approval
+
+**When.** When a base draft (paper, thesis or document, PDF, TEX, MD or DOCX) is uploaded and must be judged before it is revised.
+
+**How it runs.** The `draft-judge` agent scores the draft on style (higher is better), AI use (likelihood of model-written passages, higher is riskier) and approval (higher is better), each with a reason and a quote the draft contains, and gives a final verdict (approve, revise or reject). `draft_judgment` validates the scores, rejects a quote that is not in the draft, and adds the improvements to the revision plan the operator approves. Scores for an older draft are stale. Details in [skills/draft-evaluation/SKILL.md](../skills/draft-evaluation/SKILL.md).
+
 ### Shared empirical modules (for the empirical paper lines)
 
 These modules live under `skills/_core/` and serve the empirical lines of the
