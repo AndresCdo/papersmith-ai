@@ -155,8 +155,8 @@ class PageTests(unittest.TestCase):
         for name in ["i18n/en.js", "i18n/es.js", "i18n.js", *(path.name for path in PANELS)]:
             with self.subTest(script=name):
                 # The release version, optionally with a `-N` suffix for a
-                # same-release cache bump (e.g. `?v=0.88.0-2`).
-                self.assertRegex(PAGE, rf'src="\./{re.escape(name)}\?v=0\.88\.0(-\d+)?"')
+                # same-release cache bump (e.g. `?v=0.89.0-2`).
+                self.assertRegex(PAGE, rf'src="\./{re.escape(name)}\?v=0\.89\.0(-\d+)?"')
 
     def test_the_runtime_persists_the_choice_and_announces_it(self) -> None:
         runtime = (STATIC / "i18n.js").read_text(encoding="utf-8")
