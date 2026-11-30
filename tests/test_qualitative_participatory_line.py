@@ -237,7 +237,7 @@ class TableEntryTests(LineCase):
         self.assertTrue(line.empirical)
         self.assertTrue(line.label and line.summary)
         self.assertIn("sections-qualitative-participatory", manifest.KIT_ENTRIES)
-        self.assertEqual(manifest.PAPER_KINDS, OTHER_LINES + (KIND,))
+        self.assertEqual(manifest.PAPER_KINDS, OTHER_LINES + (KIND, "restructure"))
         self.assertEqual(registry.LINES, tuple(manifest.LINES))
 
     def test_no_other_line_receives_the_line_files(self) -> None:

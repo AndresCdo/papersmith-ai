@@ -550,6 +550,31 @@
         "anotacion",
         "repositorio"
       ]
+    },
+    {
+      "id": "restructured-draft",
+      "name": "Restructured draft",
+      "status": "available",
+      "line": "restructure",
+      "summary": "A base draft the operator already wrote, rebuilt around its problem tree, hypotheses and experiments, each section approved before it is written.",
+      "novelty": "The draft's claims, now ordered by a problem tree the operator approved and checked against the reviews.",
+      "stages": [
+        "Reading the base draft",
+        "Problem tree",
+        "Hypotheses",
+        "Experiments",
+        "Section approval",
+        "Writing"
+      ],
+      "guidelines": [],
+      "signals": [
+        "restructure",
+        "restructuring",
+        "reestructurar",
+        "reestructuracion",
+        "base draft",
+        "rewrite draft"
+      ]
     }
   ]
 }

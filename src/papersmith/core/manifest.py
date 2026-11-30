@@ -166,6 +166,20 @@ LINES: dict[str, PaperLine] = {
                  "sign-off, verbatim quotes"),
         empirical=True,
     ),
+    # A base draft the operator already wrote, rebuilt from its reconstruction
+    # (`draft-evaluation`'s artifacts.json): the problem tree, the hypotheses and
+    # the experiments become the paper's sections, each approved before it is
+    # written (odd/tasks/restructure-line.md, S1-S2).
+    "restructure": PaperLine(
+        sections_dir="sections-restructure/",
+        only_prefixes=("sections-restructure/", "skills/restructure/"),
+        shared_sections=("sections/10-back-matter.md",),
+        flow_template="paper-flow-restructure.md.tpl",
+        topology="restructure",
+        label="restructured draft (problem tree, hypotheses, experiments rebuilt from a base draft)",
+        summary=("a base draft (paper, thesis or document) rebuilt around its problem tree, hypotheses and "
+                 "experiments, each section approved by the operator before it is written"),
+    ),
 }
 DEFAULT_PAPER_KIND = "experimental"
 

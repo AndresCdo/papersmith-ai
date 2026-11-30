@@ -102,7 +102,7 @@ NO_CHECKLIST = "NO_CHECKLIST_DATA"
 #: The empirical kinds, in catalogue order (every one an available line).
 EMPIRICAL_KINDS: tuple[str, ...] = (
     "observational-measurement", "experiment-intervention", "qualitative-participatory", "hardware",
-    "lab-simulation", "data-resource",
+    "lab-simulation", "data-resource", "restructured-draft",
 )
 SECTIONS = ("protocol", "ethics", "registration", "data", "analysis", "flow", "reporting")
 GUIDELINE_NOT_THIS_LINE = "GUIDELINE_NOT_THIS_LINE"

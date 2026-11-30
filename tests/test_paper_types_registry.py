@@ -18,7 +18,7 @@ REPO = Path(__file__).resolve().parents[1]
 TEMPLATES = REPO / "src" / "papersmith" / "templates"
 PLANNED_CATALOGUE = (
     "applied-ai", "review", "observational-measurement", "experiment-intervention", "qualitative-participatory",
-    "hardware", "lab-simulation", "data-resource",
+    "hardware", "lab-simulation", "data-resource", "restructured-draft",
 )
 VARIANTS = {
     "observational-measurement": ["observational", "diagnostic-validation", "measurement-instrument"],
@@ -58,7 +58,8 @@ class ShippedCatalogueTests(unittest.TestCase):
                                      "hardware": "hardware", "lab-simulation": "lab-simulation",
                                      "data-resource": "data-resource",
                                      "experiment-intervention": "experiment-intervention",
-                                     "qualitative-participatory": "qualitative-participatory"})
+                                     "qualitative-participatory": "qualitative-participatory",
+                                     "restructured-draft": "restructure"})
         self.assertEqual(set(available.values()), set(manifest.PAPER_KINDS))
         self.assertEqual(registry.by_line(manifest.DEFAULT_PAPER_KIND)["id"], "applied-ai")
 
