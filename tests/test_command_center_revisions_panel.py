@@ -24,7 +24,7 @@ def test_the_revisions_pane_hosts_the_panel_container():
 
 
 def test_the_page_loads_the_panel_script():
-    assert './revisions-panel.js?v=0.88.0-2' in PAGE
+    assert './revisions-panel.js?v=0.89.0' in PAGE
     assert (STATIC / "revisions-panel.js").is_file()
 
 
