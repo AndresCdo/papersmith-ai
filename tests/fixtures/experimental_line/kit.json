@@ -16,6 +16,7 @@
  "skills": [
   "_core",
   "datasets",
+  "draft-evaluation",
   "experiment-diagrams",
   "experimental-deliberation",
   "experimental-implementation",
@@ -36,6 +37,7 @@
   "proposal-implementation",
   "remote-execution",
   "remote-parallelism",
+  "revision-cycle",
   "skill-audit",
   "study-protocol-deliberation",
   "ui-github",
