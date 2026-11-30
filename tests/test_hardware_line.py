@@ -188,7 +188,7 @@ class TableEntryTests(LineCase):
                 self.assertIn(f"sections-{kind}", manifest.KIT_ENTRIES)
         self.assertEqual(manifest.PAPER_KINDS, ("experimental", "review", "observational-measurement", "hardware",
                                                 "lab-simulation", "data-resource", "experiment-intervention",
-                                                "qualitative-participatory"))
+                                                "qualitative-participatory", "restructure"))
         self.assertEqual(registry.LINES, tuple(manifest.LINES))
 
     def test_no_other_line_receives_the_line_files(self) -> None:

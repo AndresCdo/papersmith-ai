@@ -52,15 +52,19 @@ PROJECTION = (
 GENERATED_TOOLS = ("opencode", "claude", "pi", "antigravity")
 
 
-def _render(holder: Path) -> tuple[Path, list[str]]:
-    """Build a throwaway workspace and return it plus its skip warnings."""
+def _render(holder: Path, kind: str) -> tuple[Path, list[str]]:
+    """Build a throwaway workspace of paper line ``kind`` and return it plus its skip warnings.
+
+    A workspace holds only its own line's skills, so every line is rendered and the
+    projections merged: each top-level skill then reaches the harness exactly once.
+    """
     workspace = holder / "workspace"
     # The projection is derived from the working tree on purpose, uncommitted
     # skill edits included: that is what this script exists to project. The
     # throwaway workspace is never handed to anyone, so its kit-source record
     # saying "dirty" is the truth and nothing to refuse.
     init_module.initialize(workspace, remote="local", run_npm=False, run_env=False,
-                           allow_dirty_kit=True)
+                           allow_dirty_kit=True, kind=kind)
     skipped: list[str] = []
     apply_generated(workspace, context_for_workspace(workspace), GENERATED_TOOLS, warnings=skipped)
     return workspace, skipped
@@ -99,33 +103,35 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="report drift without writing")
     args = parser.parse_args(argv)
     try:
-        with tempfile.TemporaryDirectory() as holder:
-            workspace, skipped = _render(Path(holder))
-            for message in skipped:
-                print(message, file=sys.stderr)
-            expected = _expected(workspace)
-            drift = [
-                relative
-                for relative, content in expected.items()
-                if not (ROOT / relative).is_file()
-                or (ROOT / relative).read_text(encoding="utf-8") != content
-            ]
-            drift.extend(_orphans(expected))
-            if args.check:
-                if drift:
-                    print("drift: " + ", ".join(sorted(drift)))
-                    return 3
-                print(f"harness projection: clean ({len(expected)} files)")
-                return 0
-            written = 0
-            for relative, content in expected.items():
-                path = ROOT / relative
-                if not path.is_file() or path.read_text(encoding="utf-8") != content:
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_text(content, encoding="utf-8")
-                    written += 1
-            print(f"harness projection: synced ({written} of {len(expected)} changed)")
+        expected: dict[str, str] = {}
+        for kind in init_module.manifest.LINES:
+            with tempfile.TemporaryDirectory() as holder:
+                workspace, skipped = _render(Path(holder), kind)
+                for message in skipped:
+                    print(message, file=sys.stderr)
+                expected.update(_expected(workspace))
+        drift = [
+            relative
+            for relative, content in expected.items()
+            if not (ROOT / relative).is_file()
+            or (ROOT / relative).read_text(encoding="utf-8") != content
+        ]
+        drift.extend(_orphans(expected))
+        if args.check:
+            if drift:
+                print("drift: " + ", ".join(sorted(drift)))
+                return 3
+            print(f"harness projection: clean ({len(expected)} files)")
             return 0
+        written = 0
+        for relative, content in expected.items():
+            path = ROOT / relative
+            if not path.is_file() or path.read_text(encoding="utf-8") != content:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content, encoding="utf-8")
+                written += 1
+        print(f"harness projection: synced ({written} of {len(expected)} changed)")
+        return 0
     except PapersmithError as exc:
         print(f"sync-repo-harness: error: {exc}", file=sys.stderr)
         return exc.exit_code

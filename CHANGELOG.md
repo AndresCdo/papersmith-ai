@@ -11,6 +11,26 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.89.0
+
+- **A restructure line for a draft the operator already wrote.** `smith init --kind restructure`
+  rebuilds a base draft around its problem tree, hypotheses and experiments, as the sections of
+  `sections-restructure/`. Every element carries its quote from the draft or an `unclear` marker,
+  and each rebuilt section is approved by the operator before it is archived. Its skill is
+  `/restructure`; its rebuild step refuses an element without a quote or an unclear entry.
+- **A revision cycle after submission.** The dashboard's Revisions tab ingests the journal
+  reviewers' reviews per round (1, 2 or 3; PDF, MD or TXT; every upload a new version), judges each
+  observation against the final judge's latest round through the `revision-analyst` agent (verdicts
+  need a quote that appears word for word), and holds an improvement plan the operator approves.
+  Approval creates a new iteration and keeps the earlier ones and the submission. The downstream
+  phases from an approved iteration are not yet run.
+- **A base draft judged before it is revised.** `draft-evaluation` scores a draft (PDF, TEX, MD or
+  DOCX) on style, AI use and approval, with a verdict; its improvements join the revision plan.
+- **Every paper line's skills reach the harness commands.** `scripts/sync-repo-harness.py` renders
+  every paper line, so the slash commands of the eight line skills are projected to
+  `.claude/commands`, `.opencode/commands` and `.pi/prompts` (it previously rendered only the
+  default line).
+
 ## 0.88.0
 
 - **smith says when a newer release is out.** `smith status`, `smith doctor` and `smith ui` check

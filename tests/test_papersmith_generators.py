@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[1]
 #: top-level skill has to be acknowledged here.
 COMMAND_NAMES = (
     "datasets",
+    "draft-evaluation",
     "experiment-diagrams",
     "experimental-deliberation",
     "experimental-implementation",
@@ -62,13 +63,14 @@ COMMAND_NAMES = (
     "proposal-implementation",
     "remote-execution",
     "remote-parallelism",
+    "revision-cycle",
     "skill-audit",
     "study-protocol-deliberation",
     "ui-github",
     "upgrade-project",
 )
 
-#: The thirty-four agent definitions, in the deterministic order
+#: The thirty-six agent definitions, in the deterministic order
 #: ``collect_pi_agents`` sorts them into. Pinned literally so a new or renamed
 #: agent has to be acknowledged here -- and in the `.pi/agents/` projection
 #: the Pi harness discovers.
@@ -80,6 +82,7 @@ AGENT_NAMES = (
     "dataset-scout",
     "deliberation-publish",
     "diagram-author",
+    "draft-judge",
     "experimental-publish",
     "experimental-validation",
     "experiments-build",
@@ -100,6 +103,7 @@ AGENT_NAMES = (
     "paper-type-advisor",
     "prompt-reviewer",
     "redactor",
+    "revision-analyst",
     "section-grounding-auditor",
     "sota-grapher",
     "sota-scout",

@@ -62,7 +62,11 @@ DECLARED_ADDITIONS: dict[str, tuple[str, ...]] = {
     # T3: the paper-type skill ships to every workspace; the AI flow does not call it.
     # T7-U1: the study-protocol-deliberation skill ships to every workspace (D4); no flow calls it.
     "kit.json": (r"^/skills/\+:paper-type$", r"^/skills/\+:study-protocol-deliberation$",
-                  r"^/skills/\+:idea-shaping$"),
+                  r"^/skills/\+:idea-shaping$",
+                  # The revision cycle (odd/tasks/paper-revision-cycle.md): ships to every workspace; no flow calls it yet.
+                  r"^/skills/\+:revision-cycle$",
+                  # The base-draft judgement (skills/draft-evaluation): ships to every workspace; no flow calls it yet.
+                  r"^/skills/\+:draft-evaluation$"),
 }
 
 

@@ -211,7 +211,7 @@ class TableEntryTests(LineCase):
         self.assertTrue(line.empirical)
         self.assertTrue(line.label and line.summary)
         self.assertIn("sections-experiment-intervention", manifest.KIT_ENTRIES)
-        self.assertEqual(manifest.PAPER_KINDS, OTHER_LINES[:6] + (KIND,) + OTHER_LINES[6:])
+        self.assertEqual(manifest.PAPER_KINDS, OTHER_LINES[:6] + (KIND,) + OTHER_LINES[6:] + ("restructure",))
         self.assertEqual(registry.LINES, tuple(manifest.LINES))
 
     def test_no_other_line_receives_the_line_files(self) -> None:

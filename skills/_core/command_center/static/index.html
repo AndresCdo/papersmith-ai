@@ -51,6 +51,7 @@
   <script src="./paper-explorer-panel.js?v=0.88.0"></script>
   <script src="./manuscript-qa-panel.js?v=0.88.0"></script>
   <script src="./paper-review-panel.js?v=0.88.0"></script>
+  <script src="./revisions-panel.js?v=0.88.0-2"></script>
   <style>
     :root {
       --bg: #0b0f19;
@@ -3533,7 +3534,7 @@
     <button class="tab-nav__btn active" onclick="navigateTab('flow')" data-i18n="nav.flow">Archify Flow</button>
     <button class="tab-nav__btn" onclick="navigateTab('pipeline')" data-i18n="nav.pipeline">Pipeline and Progress</button>
     <button class="tab-nav__btn" onclick="navigateTab('review')" data-kinds="review" data-i18n="nav.review">📋 Review</button>
-    <button class="tab-nav__btn" onclick="navigateTab('study')" data-kinds="observational-measurement experiment-intervention qualitative-participatory hardware lab-simulation data-resource" data-i18n="nav.study">🔬 Study</button>
+    <button class="tab-nav__btn" onclick="navigateTab('study')" data-kinds="observational-measurement experiment-intervention qualitative-participatory hardware lab-simulation data-resource restructured-draft" data-i18n="nav.study">🔬 Study</button>
     <button class="tab-nav__btn" onclick="navigateTab('idea')" data-i18n="nav.idea">💡 Idea</button>
     <button class="tab-nav__btn" onclick="navigateTab('papertype')" data-i18n="nav.paperType">🧭 Paper Type</button>
     <button class="tab-nav__btn" onclick="navigateTab('modelo')" data-kinds="experimental" data-i18n="nav.model">🧠 Concept Map &amp; Model</button>
@@ -3543,6 +3544,7 @@
     <button class="tab-nav__btn" onclick="navigateTab('sections')" data-i18n="nav.sections">Paper Sections</button>
     <button class="tab-nav__btn" onclick="navigateTab('atlas')" data-i18n="nav.atlas">Graph Atlas</button>
     <button class="tab-nav__btn" onclick="navigateTab('preview')" data-i18n="nav.preview">PDF Preview</button>
+    <button class="tab-nav__btn" onclick="navigateTab('revisions')" data-i18n="nav.revisions">Revisions</button>
     <button class="tab-nav__btn" onclick="navigateTab('artifacts')" data-i18n="nav.artifacts">Artifacts</button>
     <button class="tab-nav__btn" onclick="navigateTab('historia')" data-i18n="nav.history">AI History</button>
     <button class="tab-nav__btn" onclick="navigateTab('telemetria')" data-i18n="nav.telemetry">Telemetry and Costs</button>
@@ -3636,6 +3638,17 @@
         </div>
         <div id="agentsPanel"><p class="agents-empty" data-i18n="agents.loading">Loading agents…</p></div>
       </div>
+    </div>
+
+    <!-- TAB: REVISIONS (revisions-panel.js; journal reviews per round 1-3 and the base draft; GET/POST /api/revisions) -->
+    <div id="pane-revisions" class="tab-pane">
+      <section class="panel" id="revisionsCard">
+        <div class="panel__header">
+          <div class="panel__title">Revisions</div>
+          <span class="panel__meta">Journal reviews per round and the base draft. Every upload is a new version.</span>
+        </div>
+        <div id="revisionsPanel">Loading the revisions…</div>
+      </section>
     </div>
 
     <!-- TAB: REVIEW (review workspaces only; review-panel.js, GET /api/review) -->
@@ -4889,6 +4902,9 @@
       }
       if (tabId === 'review') {
         window.refreshReviewPanel?.();
+      }
+      if (tabId === 'revisions') {
+        window.refreshRevisionsPanel?.();
       }
       if (tabId === 'study') {
         window.refreshStudyPanel?.();
@@ -8463,6 +8479,7 @@
       experiments: () => { window.refreshExperimentsPanel?.(); window.refreshExperimentsTutor?.(); },
       novelty: () => window.refreshNoveltyPanel?.(),
       review: () => window.refreshReviewPanel?.(),
+      revisions: () => window.refreshRevisionsPanel?.(),
       study: () => window.refreshStudyPanel?.(),
       idea: () => window.refreshIdeaPanel?.(),
       historia: () => window.refreshAiHistoryPanel?.(),

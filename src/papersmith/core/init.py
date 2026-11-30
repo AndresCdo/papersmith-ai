@@ -109,6 +109,7 @@ TOPOLOGIES: dict[str, Topology] = {
                               "sota-pool"),
     "review": _topology("paper", "review", "sota-pool"),
     "empirical": _topology("protocol", "study", "analysis", "datasets", "paper", "sota-pool"),
+    "restructure": _topology("paper", "restructure", "sota-pool"),
 }
 
 

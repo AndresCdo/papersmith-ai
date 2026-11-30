@@ -1252,6 +1252,20 @@ class SlotQueueDocTests(unittest.TestCase):
         self.assertIn("(`done`, `inFlight`)", rule)
 
 
+def _without_git_stderr(value):
+    """git's own `fatal:` text for a scratch directory differs by mount: when the temp dir sits on a
+    tmpfs (/tmp here), git stops at the filesystem boundary and words the message differently. The
+    staleness status is what the golden pins; the reason is git's stderr, not the launch's shape."""
+    if isinstance(value, list):
+        return [_without_git_stderr(item) for item in value]
+    if not isinstance(value, dict):
+        return value
+    cleaned = {key: _without_git_stderr(item) for key, item in value.items()}
+    if "status" in cleaned and "reason" in cleaned and "changedPaths" in cleaned:
+        cleaned["reason"] = "<git stderr>"
+    return cleaned
+
+
 class OneUnitPerSlotGoldenTests(unittest.TestCase):
     """S3: units <= slots launches exactly what v0.39.0 launched."""
 
@@ -1260,7 +1274,8 @@ class OneUnitPerSlotGoldenTests(unittest.TestCase):
         self.assertEqual(sorted(golden), sorted(SCENARIOS))
         for name in SCENARIOS:
             with self.subTest(name):
-                self.assertEqual(_scenario(name), golden[name])
+                self.assertEqual(_without_git_stderr(_scenario(name)),
+                                 _without_git_stderr(golden[name]))
 
 
 if __name__ == "__main__":

@@ -41,7 +41,7 @@ from typing import Any
 CATALOGUE = Path(__file__).resolve().parent / "paper_types.json"
 STATUSES = ("available", "planned")
 LINES = ("experimental", "review", "observational-measurement", "hardware", "lab-simulation", "data-resource",
-         "experiment-intervention", "qualitative-participatory")
+         "experiment-intervention", "qualitative-participatory", "restructure")
 GUIDELINES = Path(__file__).resolve().parent.parent / "checklists" / "guidelines"
 MAX_NAME = 48
 MAX_SUMMARY = 200

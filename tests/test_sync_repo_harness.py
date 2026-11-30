@@ -45,7 +45,7 @@ class SyncRepoHarnessTests(unittest.TestCase):
     def run_main(self, *argv: str) -> tuple[int, str]:
         out = io.StringIO()
         render = mock.patch.object(self.module, "_render",
-                                   lambda holder: (self.workspace, []))
+                                   lambda holder, kind: (self.workspace, []))
         root = mock.patch.object(self.module, "ROOT", self.checkout)
         with render, root, contextlib.redirect_stdout(out):
             code = self.module.main(list(argv))
