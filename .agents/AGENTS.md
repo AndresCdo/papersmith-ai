@@ -71,7 +71,7 @@ it), and the topbar's
 it still owes and the open or failed gates. These phases are the experimental
 (applied-AI) line. A workspace created with another `smith init --kind` (review,
 observational-measurement, hardware, lab-simulation, data-resource,
-experiment-intervention, qualitative-participatory) follows its own line's flow
+experiment-intervention, qualitative-participatory, restructure) follows its own line's flow
 instead.
 
 1. **Harness**: `smith status .` and `smith audit . --check-drift`;
