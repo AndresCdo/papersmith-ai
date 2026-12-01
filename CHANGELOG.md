@@ -11,6 +11,13 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## 0.89.1
+
+- **The shared paper flow names the restructure line.** The flow text that `smith init` writes into
+  a workspace's harness entrypoints (`CLAUDE.md`, `OPENCODE.md`, `.pi/APPEND_SYSTEM.md`,
+  `.agents/AGENTS.md`) now lists `restructure` among the lines with their own flow, and the
+  README's link to the paper-type section points at its current heading.
+
 ## 0.89.0
 
 - **A restructure line for a draft the operator already wrote.** `smith init --kind restructure`
