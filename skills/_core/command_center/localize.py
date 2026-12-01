@@ -75,7 +75,7 @@ _HARNESSES = ("claude-code", "pi", "opencode", "antigravity")
 DISPLAY_FIELDS: dict[str, frozenset[str]] = {
     "/api/status": _paths(
         "authors", _under("fases", *_PHASE_FIELDS), _under("pipeline_stages", *_PHASE_FIELDS),
-        "gates.criteria", "artifacts.category", "artifacts.name", "telemetria.fase",
+        "gates.criteria", "artifacts.category", "artifacts.name", "telemetria.fase", "telemetria.note",
         _under("sections", "principles", "cross_relations", "canonical_blocks.role",
                "canonical_blocks.question"),
     ),

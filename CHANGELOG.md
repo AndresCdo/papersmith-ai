@@ -11,6 +11,15 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
+## Unreleased
+
+- **The dashboard no longer shows invented telemetry.** On the applied-AI (experimental) line the
+  Telemetry and Costs tab and the header's token counter showed fixed example numbers written in
+  the server (tokens, tool uses and durations per phase) as if they had been measured. Each started
+  phase now gets a row with no number and the note "No telemetry is recorded for the experimental
+  phases yet", as the other lines already did; the tab's totals and the header counter show a dash
+  and "Measured phases" counts only rows that carry numbers. The note is translated in Spanish.
+
 ## 0.89.1
 
 - **The shared paper flow names the restructure line.** The flow text that `smith init` writes into

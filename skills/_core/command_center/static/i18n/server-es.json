@@ -1212,6 +1212,7 @@
   "Data Quality": "Calidad de los datos",
   "Participant Flow": "Flujo de participantes",
   "No telemetry is recorded for the study steps yet": "Aún no se registra telemetría para los pasos del estudio",
+  "No telemetry is recorded for the experimental phases yet": "Aún no se registra telemetría para las fases experimentales",
   "Transcribes the study's records: every number and fact comes from a record on disk.": "Transcribe los registros del estudio: cada número y hecho viene de un registro en disco.",
   "Argues from the results and the cited literature; it adds no number the records do not hold.": "Argumenta a partir de los resultados y la literatura citada; no agrega ningún número que los registros no contengan.",
   "Written from the study's records and the cited literature.": "Redactada a partir de los registros del estudio y la literatura citada.",
