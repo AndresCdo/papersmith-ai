@@ -223,7 +223,7 @@ manuscript-summary views follow it) and a text-size control (A ×1, ×1.25, ×1.
 | **Previsualización PDF** | The written blocks and the compiled `paper/main.pdf` side by side, the style and redundancy panel (each section's writing style and redundancy scored from 0 to 100), and below them the journal block: *Revistas sugeridas* (the ranked journals for a quartile range you choose) and, once you pick one, *Revista elegida* (the venue state machine, the audit, the plan and its approval, and a toggle between the canonical PDF and the journal's). See [Choosing and adapting to a journal](#choosing-and-adapting-to-a-journal) |
 | **Artefactos** | Explorer of the section rules, canonical contracts and the documents of the formulation cycle |
 | **Historia con IA** | Each phase's gate, colour and timeline of AI interactions |
-| **Telemetría** (*Telemetry and Costs* in English) | Tokens, tool uses and duration per measured phase |
+| **Telemetría** (*Telemetry and Costs* in English) | Tokens, tool uses and duration per measured phase (a dash when none is recorded) |
 | **Smith Doctor** | The same health table as `smith doctor` |
 
 **The novelty assessment and its gates.** *Novedad & Hallazgos* sits between the

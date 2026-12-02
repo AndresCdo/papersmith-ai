@@ -114,6 +114,20 @@ class PhaseProgressTests(unittest.TestCase):
         self.assertEqual((result["status"], result["verified"]), ("PASS", True))
         self.assertEqual(result["stage"], "harness")
 
+    def test_telemetry_has_labels_and_no_invented_numbers(self) -> None:
+        self.harness()
+        status = json.loads(bytes(self.route("/api/status")().body))
+        rows = status["telemetria"]
+        started = [f for f in status["fases"] if f["status"] in ("PASS", "ACTIVE")]
+        self.assertTrue(rows)
+        self.assertEqual([r["fase"] for r in rows], [f["name"] for f in started])
+        self.assertEqual([r["gate"] for r in rows], [f["gate"] for f in started])
+        for row in rows:
+            with self.subTest(row=row["fase"]):
+                self.assertEqual((row["tokens"], row["tool_uses"], row["duracion"]), (None, None, None))
+                self.assertTrue(row["note"])
+        self.assertEqual((status["totals"]["total_tokens"], status["totals"]["total_tool_uses"]), ("0", 0))
+
     def test_experiments_are_listed_as_artifacts(self) -> None:
         (self.root / "experiments").mkdir()
         (self.root / "experiments" / "protocol.md").write_text("# P\n", encoding="utf-8")

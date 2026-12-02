@@ -6416,7 +6416,7 @@
           <div class="totals__chip">${t('totals.words', { n: `<strong>${totals.total_words?.toLocaleString() || 0}</strong>` })}</div>
           <div class="totals__chip">${t('totals.bibtex', { n: `<strong>${totals.bibtex_entries || 0}</strong>` })}</div>
           <div class="totals__chip"><strong>${totals.gates_passed || 0}/${totals.gates_total || 10}</strong> gates</div>
-          <div class="totals__chip"><strong>${totals.total_tokens || '0'}</strong> tokens</div>
+          <div class="totals__chip"><strong>${(data.telemetria || []).some(r => r.tokens != null) ? (totals.total_tokens || '0') : '—'}</strong> tokens</div>
           <div class="totals__chip">${t('totals.pdfPages', { n: `<strong>${totals.pdf_pages || 0}</strong>` })}</div>
         `;
 
@@ -6601,9 +6601,11 @@
         // Render Telemetry
         const teleTbody = document.getElementById('telemetryTableBody');
         teleTbody.innerHTML = '';
-        document.getElementById('teleTotalTokens').textContent = totals.total_tokens || '0';
-        document.getElementById('teleTotalTools').textContent = totals.total_tool_uses?.toLocaleString() || '0';
-        document.getElementById('telePhasesMeasured').textContent = (data.telemetria || []).length;
+        // Only a row that carries numbers was measured; with none, the totals show a dash.
+        const measuredRows = (data.telemetria || []).filter(r => r.tokens != null);
+        document.getElementById('teleTotalTokens').textContent = measuredRows.length ? (totals.total_tokens || '0') : '—';
+        document.getElementById('teleTotalTools').textContent = measuredRows.length ? (totals.total_tool_uses?.toLocaleString() || '0') : '—';
+        document.getElementById('telePhasesMeasured').textContent = measuredRows.length;
         
         (data.telemetria || []).forEach(row => {
           const tr = document.createElement('tr');

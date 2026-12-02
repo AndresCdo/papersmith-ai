@@ -64,6 +64,10 @@ TERMINAL_PING_SECONDS = 15.0
 #: which stops Caztor; without a bound it waited forever and Caztor kept its port.
 SHUTDOWN_GRACE_SECONDS = 3
 
+#: The telemetry row of an experimental phase: no telemetry is recorded for
+#: it, so the row carries this note and no number (as the other lines do).
+EXPERIMENTAL_TELEMETRY_NOTE = "No telemetry is recorded for the experimental phases yet"
+
 _log = logging.getLogger(__name__)
 
 #: Headers on every paper preview response.
@@ -2437,32 +2441,17 @@ def create_app(root: Path | str, *, debounce_ms: int = 300,
             }
         ]
 
-        telemetry_defaults = {
-            "Fase 1": {"fase": "Phase 1: Environment Setup & Harness", "gate": "G-HARNESS", "tool_uses": 8, "duracion": "1m 12s", "tokens": "14,250"},
-            "Fase 2": {"fase": "Phase 2: Plausibility & 3D SOTA Atlas", "gate": "G-SOTA", "tool_uses": 16, "duracion": "3m 45s", "tokens": "32,800"},
-            "Fase 3": {"fase": "Phase 3: Reference Ingestion & Main Thesis", "gate": "G-INGEST", "tool_uses": 24, "duracion": "5m 20s", "tokens": "48,500"},
-            "Fase 4": {"fase": "Phase 4: Proposal Deliberation & Conceptual Model", "gate": "G-PROP", "tool_uses": 14, "duracion": "2m 30s", "tokens": "26,100"},
-            "Fase 5": {"fase": "Phase 5: Proof of concept and experiments", "gate": "G-EXP-POC", "tool_uses": 15, "duracion": "2m 55s", "tokens": "29,400"},
-            "Fase 6": {"fase": "Phase 6: Manuscript Scaffolding & Contracts", "gate": "G-SCAFFOLD", "tool_uses": 10, "duracion": "1m 50s", "tokens": "18,900"},
-            "Fase 7": {"fase": "Phase 7: Operational Declarations & Co-authorship", "gate": "G-DECLARATIONS", "tool_uses": 7, "duracion": "1m 10s", "tokens": "12,400"},
-            "Fase 8": {"fase": "Phase 8: Technical Writing & Transposition", "gate": "G-WRITING", "tool_uses": 19, "duracion": "4m 15s", "tokens": "38,200"},
-            "Fase 9": {"fase": "Phase 9: Technical Diagrams & Grounding", "gate": "G-FIGURES", "tool_uses": 9, "duracion": "1m 40s", "tokens": "16,500"},
-            "Fase 10": {"fase": "Phase 10: Compilation & PDF Manuscript", "gate": "G-PDF", "tool_uses": 6, "duracion": "50s", "tokens": "9,800"},
-            "Fase 11": {"fase": "Phase 11: Cross-cutting Audit & Gates", "gate": "G-AUDIT", "tool_uses": 8, "duracion": "1m 30s", "tokens": "15,600"},
-        }
-        telemetria = []
         today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         if board.telemetry is not None:
             # No numbers are recorded for the line's steps: none are invented.
             telemetria = board.telemetry(fases, today_str)
         else:
-            for f in fases:
-                fid = f["id"]
-                if f["status"] in ("PASS", "ACTIVE") and fid in telemetry_defaults:
-                    t_info = dict(telemetry_defaults[fid])
-                    t_info["veredicto"] = f["status"]
-                    t_info["fecha"] = today_str
-                    telemetria.append(t_info)
+            # No telemetry is recorded for the experimental phases either: a row
+            # names each started phase and says so, and carries no number.
+            telemetria = [{"fase": f["name"], "gate": f["gate"], "tool_uses": None, "duracion": None,
+                           "tokens": None, "veredicto": f["status"], "fecha": today_str,
+                           "note": EXPERIMENTAL_TELEMETRY_NOTE}
+                          for f in fases if f["status"] in ("PASS", "ACTIVE")]
 
         tokens_sum = sum(int(str(t.get("tokens") or "0").replace(",", "")) for t in telemetria)
         totals_payload = {
