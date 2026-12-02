@@ -13,6 +13,12 @@ number is `0`, breaking changes can still arrive without a major bump.
 
 ## Unreleased
 
+- **The pipeline view reads in the light theme.** The Overall Pipeline Flow card kept its dark
+  gradient in the light theme, with white phase titles and pale badges on it, and the phase cards
+  below kept a dark gradient under dark text. In the light theme the card now uses the light
+  surface, the titles and badges use dark green and blue inks without glow, pending steps use a
+  grey ink, and the passed and active phase cards keep their coloured top border on a light body.
+  The dark theme is unchanged.
 - **The dashboard no longer shows invented telemetry.** On the applied-AI (experimental) line the
   Telemetry and Costs tab and the header's token counter showed fixed example numbers written in
   the server (tokens, tool uses and durations per phase) as if they had been measured. Each started
