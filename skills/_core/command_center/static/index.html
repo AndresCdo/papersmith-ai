@@ -1050,6 +1050,58 @@
       border-top: 1px dashed #4b5563;
     }
 
+    /* Light theme: the flow card is light, and its inks are dark enough to
+       read on it (the glows and near-white titles above are for the dark card). */
+    [data-theme="light"] .flujo-general-card {
+      background: var(--surface);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="light"] .flujo-step--lit .flujo-title {
+      color: var(--text);
+      text-shadow: none;
+    }
+    [data-theme="light"] .flujo-step--active .flujo-title {
+      color: #0369a1;
+      text-shadow: none;
+    }
+    [data-theme="light"] .flujo-step--lit .flujo-badge {
+      background: rgba(5, 150, 105, 0.12);
+      color: #047857;
+      border-color: #059669;
+      box-shadow: none;
+    }
+    [data-theme="light"] .flujo-step--active .flujo-badge {
+      background: rgba(2, 132, 199, 0.12);
+      color: #0369a1;
+      border-color: #0284c7;
+      box-shadow: none;
+    }
+    [data-theme="light"] .flujo-step--lit .flujo-beacon,
+    [data-theme="light"] .flujo-step--active .flujo-beacon {
+      animation: none;
+      box-shadow: 0 0 8px rgba(2, 132, 199, 0.35);
+    }
+    [data-theme="light"] .flujo-step--unlit {
+      opacity: 0.7;
+    }
+    [data-theme="light"] .flujo-step--unlit .flujo-beacon {
+      border-color: #94a3b8;
+    }
+    [data-theme="light"] .flujo-step--unlit .flujo-badge {
+      background: var(--surface-2);
+      color: #475569;
+      border-color: #94a3b8;
+    }
+    [data-theme="light"] .flujo-connector--unlit {
+      background: #cbd5e1;
+      border-top-color: #94a3b8;
+    }
+    [data-theme="light"] #flujoActiveBadge {
+      background: rgba(2, 132, 199, 0.12) !important;
+      color: #0369a1 !important;
+      border-color: #0284c7 !important;
+    }
+
     /* Lit vs unlit grid cards */
     .phase-card--lit {
       border: 1px solid rgba(56, 189, 248, 0.55) !important;
@@ -1079,6 +1131,24 @@
     }
     .phase-card--unlit .phase-card__name::before {
       content: '⚫ ';
+    }
+
+    /* Light theme: the grid cards keep their coloured top border on a light
+       body, so the dark name and description stay readable. */
+    [data-theme="light"] .phase-card--lit {
+      border: 1px solid rgba(5, 150, 105, 0.45) !important;
+      background: linear-gradient(135deg, #ffffff, rgba(16, 185, 129, 0.08)) !important;
+      box-shadow: 0 1px 6px rgba(15, 23, 42, 0.06) !important;
+      border-top: 3px solid #10b981 !important;
+    }
+    [data-theme="light"] .phase-card--active {
+      border: 1px solid rgba(2, 132, 199, 0.6) !important;
+      background: linear-gradient(135deg, #ffffff, rgba(2, 132, 199, 0.10)) !important;
+      box-shadow: 0 1px 8px rgba(2, 132, 199, 0.15) !important;
+      border-top: 3px solid #0284c7 !important;
+    }
+    [data-theme="light"] .phase-card--unlit {
+      opacity: 0.6 !important;
     }
 
     /* =========================================================
