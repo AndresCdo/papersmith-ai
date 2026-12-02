@@ -11,7 +11,7 @@ reader expects a kept one.
 Versions follow [semantic versioning](https://semver.org): while the first
 number is `0`, breaking changes can still arrive without a major bump.
 
-## Unreleased
+## 0.89.2
 
 - **The pipeline view reads in the light theme.** The Overall Pipeline Flow card kept its dark
   gradient in the light theme, with white phase titles and pale badges on it, and the phase cards
