@@ -10,6 +10,12 @@
   <img src="docs/assets/agent-smith-anime.jpg" alt="Agent Smith in anime style, with a holographic paper and AI agents orbiting around him" width="560">
 </p>
 
+<p align="center">
+  <a href="https://lia.unal.edu.co"><img src="docs/assets/logo-labia-white.png" alt="LabIA logo" width="160"></a>
+  <br>
+  <a href="https://lia.unal.edu.co">lia.unal.edu.co</a>
+</p>
+
 This README is the **way in**: what papersmith is, how to install it, the order of
 the work, the workspace from the inside, development and troubleshooting. The
 reference pages live under [docs/](docs/README.md): every skill in
