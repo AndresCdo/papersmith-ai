@@ -24,6 +24,7 @@ import hashlib
 import html
 import importlib.util
 import json
+import os
 import platform
 import re
 import shutil
