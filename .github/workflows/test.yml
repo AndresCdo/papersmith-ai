@@ -43,6 +43,8 @@ jobs:
             package-lock.json
             ui/package-lock.json
       - run: npm ci
+      - name: Project harness skill symlinks for TypeScript check
+        run: npm run setup:harnesses
       - name: Type-check TypeScript modules
         run: npm run typecheck
       - run: npm test
