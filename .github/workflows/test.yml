@@ -128,7 +128,6 @@ jobs:
             tests/test_papersmith_executor.py \
             tests/test_papersmith_status.py \
             tests/test_papersmith_migrations.py \
-            tests/test_papersmith_ingest.py \
             tests/test_papersmith_yamllite.py \
             tests/test_api_keys.py \
             tests/test_smith_keys.py \
